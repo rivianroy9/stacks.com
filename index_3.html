@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stacks — A Card Catalog for Your Next Read</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Special+Elite&display=swap');
+
+:root{
+  --paper:#e9dfc4;
+  --paper-2:#e1d3ac;
+  --card:#f6efdc;
+  --card-edge:#d8c79a;
+  --wood:#3d2a1d;
+  --wood-2:#5a3d28;
+  --wood-3:#2a1c13;
+  --brass:#ab8748;
+  --brass-light:#cfae72;
+  --ink:#2c2318;
+  --ink-soft:#5a4c3a;
+  --forest:#33513f;
+  --forest-2:#436450;
+  --stamp-red:#9c3b2e;
+  --stamp-green:#3f6b4a;
+  --shadow: 0 6px 18px rgba(44,35,24,0.25);
+}
+
+*{box-sizing:border-box;}
+
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(44,35,24,0.06) 1px, transparent 1.2px) 0 0/14px 14px,
+    var(--paper);
+  color:var(--ink);
+  font-family:'Crimson Pro', serif;
+  min-height:100vh;
+}
+
+.app{
+  max-width:1080px;
+  margin:0 auto;
+  padding-bottom:80px;
+}
+
+/* ---------- HEADER ---------- */
+.header{
+  background:
+    repeating-linear-gradient(100deg, var(--wood-2) 0px, var(--wood-2) 3px, var(--wood) 3px, var(--wood) 7px);
+  border-bottom:8px solid var(--wood-3);
+  padding:28px 32px 22px;
+  position:relative;
+  box-shadow: var(--shadow);
+}
+.header::after{
+  content:"";
+  position:absolute; left:0; right:0; bottom:-8px; height:8px;
+  background: linear-gradient(90deg, var(--brass-light), var(--brass) 20%, var(--brass-light) 50%, var(--brass) 80%, var(--brass-light));
+  opacity:0.9;
+}
+.nameplate{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  justify-content:center;
+}
+.nameplate svg{ flex-shrink:0; }
+.nameplate h1{
+  font-family:'Playfair Display', serif;
+  font-weight:900;
+  letter-spacing:0.08em;
+  color:#f3e6c4;
+  font-size:clamp(28px,5vw,42px);
+  margin:0;
+  text-shadow: 0 2px 0 rgba(0,0,0,0.4);
+}
+.tagline{
+  text-align:center;
+  color:#d8c7a0;
+  font-family:'Special Elite', monospace;
+  font-size:13px;
+  letter-spacing:0.12em;
+  margin-top:6px;
+  text-transform:uppercase;
+}
+
+/* ---------- NAV DRAWER TABS ---------- */
+.drawer-tabs{
+  display:flex;
+  justify-content:center;
+  gap:0;
+  margin-top:-1px;
+}
+.tab{
+  font-family:'Special Elite', monospace;
+  font-size:14px;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  color:#f3e6c4;
+  background:var(--wood-3);
+  border:none;
+  border-right:2px solid var(--wood);
+  padding:12px 26px;
+  cursor:pointer;
+  position:relative;
+  transition:background 0.15s ease;
+}
+.tab:last-child{border-right:none;}
+.tab:hover{background:var(--wood-2);}
+.tab.active{
+  background:var(--paper);
+  color:var(--ink);
+  box-shadow: inset 0 4px 0 var(--brass);
+}
+
+/* ---------- MAIN SECTIONS ---------- */
+.section{
+  padding:32px 28px;
+}
+.section-title{
+  font-family:'Playfair Display', serif;
+  font-weight:700;
+  font-size:24px;
+  color:var(--ink);
+  margin:0 0 4px;
+}
+.section-sub{
+  font-family:'Crimson Pro', serif;
+  font-style:italic;
+  color:var(--ink-soft);
+  margin:0 0 20px;
+  font-size:15px;
+}
+
+/* ---------- CONTROLS PANEL ---------- */
+.controls{
+  background:var(--card);
+  border:1px solid var(--card-edge);
+  border-radius:2px;
+  box-shadow:var(--shadow);
+  padding:22px 24px;
+  margin-bottom:28px;
+  position:relative;
+}
+.controls::before{
+  content:"";
+  position:absolute; top:0; left:24px; right:24px; height:2px;
+  background:repeating-linear-gradient(90deg, var(--brass) 0 6px, transparent 6px 12px);
+}
+.control-label{
+  font-family:'Special Elite', monospace;
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:0.1em;
+  color:var(--ink-soft);
+  margin:0 0 10px;
+  display:block;
+}
+.age-seg{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:22px;
+}
+.age-btn{
+  font-family:'Crimson Pro', serif;
+  font-size:14px;
+  font-weight:600;
+  padding:8px 16px;
+  border:1.5px solid var(--forest);
+  background:transparent;
+  color:var(--forest);
+  border-radius:20px;
+  cursor:pointer;
+  transition:all 0.15s ease;
+}
+.age-btn:hover{ background:rgba(63,81,63,0.08); }
+.age-btn.active{
+  background:var(--forest);
+  color:#f3ead2;
+}
+
+.genre-grid{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin-bottom:6px;
+}
+.genre-chip{
+  font-family:'Special Elite', monospace;
+  font-size:12.5px;
+  letter-spacing:0.03em;
+  padding:7px 13px;
+  border:1.5px dashed var(--ink-soft);
+  background:var(--paper);
+  color:var(--ink-soft);
+  border-radius:3px;
+  cursor:pointer;
+  transition:all 0.15s ease;
+}
+.genre-chip:hover{ border-color:var(--stamp-red); color:var(--stamp-red); }
+.genre-chip.active{
+  background:var(--stamp-red);
+  border:1.5px solid var(--stamp-red);
+  color:#f6efdc;
+  transform:rotate(-1deg);
+}
+
+.taste-row{
+  margin-top:18px;
+  padding-top:14px;
+  border-top:1px dashed var(--card-edge);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.taste-label{
+  font-family:'Special Elite', monospace;
+  font-size:11.5px;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  letter-spacing:0.08em;
+}
+.taste-tag{
+  font-family:'Crimson Pro', serif;
+  font-size:12.5px;
+  font-weight:600;
+  padding:3px 10px;
+  background:var(--forest);
+  color:#f3ead2;
+  border-radius:12px;
+}
+
+.slip{
+  margin-top:18px;
+  padding-top:16px;
+  border-top:1px dashed var(--card-edge);
+}
+.slip-input-row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.slip-input{
+  flex:1 1 240px;
+  font-family:'Crimson Pro', serif;
+  font-size:14.5px;
+  padding:9px 12px;
+  border:1.5px solid var(--brass);
+  border-radius:3px;
+  background:var(--paper);
+  color:var(--ink);
+}
+.slip-input:focus{ outline:2px solid var(--forest); outline-offset:1px; }
+.slip-add-btn{
+  font-family:'Special Elite', monospace;
+  font-size:12.5px;
+  text-transform:uppercase;
+  letter-spacing:0.04em;
+  background:var(--forest);
+  color:#f3ead2;
+  border:none;
+  padding:0 18px;
+  border-radius:3px;
+  cursor:pointer;
+}
+.slip-add-btn:hover{ background:var(--forest-2); }
+.slip-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+.slip-tag{
+  font-family:'Crimson Pro', serif;
+  font-style:italic;
+  font-size:13.5px;
+  background:var(--paper);
+  border:1px solid var(--card-edge);
+  color:var(--ink);
+  padding:5px 8px 5px 12px;
+  border-radius:14px;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.slip-remove{
+  background:none;
+  border:none;
+  color:var(--stamp-red);
+  font-size:15px;
+  line-height:1;
+  cursor:pointer;
+  padding:0 2px;
+}
+.slip-hint{
+  font-style:italic;
+  font-size:13px;
+  color:var(--ink-soft);
+  margin:12px 0 0;
+}
+
+.pull-btn-wrap{ text-align:center; margin:26px 0 8px; }.pull-btn{
+  font-family:'Special Elite', monospace;
+  font-size:16px;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  background:var(--stamp-red);
+  color:#f6efdc;
+  border:3px solid #7a2c22;
+  border-radius:4px;
+  padding:14px 34px;
+  cursor:pointer;
+  box-shadow: 0 4px 0 #6e281f, var(--shadow);
+  transform:rotate(-1.5deg);
+  transition:transform 0.1s ease;
+}
+.pull-btn:hover{ transform:rotate(-1.5deg) scale(1.03); }
+.pull-btn:active{ transform:rotate(-1.5deg) translateY(3px); box-shadow:0 1px 0 #6e281f; }
+
+/* ---------- CARD GRID ---------- */
+.card-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(260px,1fr));
+  gap:24px;
+  margin-top:28px;
+}
+.book-card{
+  background:var(--card);
+  border:1px solid var(--card-edge);
+  border-radius:2px;
+  box-shadow:var(--shadow);
+  padding:20px 20px 16px;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  min-height:280px;
+}
+.book-card::before{
+  content:"";
+  position:absolute; top:0; left:18px; right:18px; height:0;
+  border-top:2px dashed var(--card-edge);
+}
+.book-card::after{
+  content:"";
+  position:absolute; top:-6px; left:50%; transform:translateX(-50%);
+  width:10px; height:10px; border-radius:50%;
+  background:var(--paper);
+  border:1.5px solid var(--card-edge);
+}
+.call-number{
+  font-family:'Special Elite', monospace;
+  font-size:11px;
+  color:var(--ink-soft);
+  letter-spacing:0.05em;
+  margin-bottom:10px;
+}
+.book-title{
+  font-family:'Playfair Display', serif;
+  font-weight:700;
+  font-size:19px;
+  line-height:1.25;
+  margin:0 0 4px;
+  color:var(--ink);
+}
+.book-author{
+  font-style:italic;
+  color:var(--ink-soft);
+  font-size:14px;
+  margin:0 0 12px;
+}
+.book-blurb{
+  font-size:14.5px;
+  line-height:1.5;
+  color:var(--ink);
+  flex-grow:1;
+  margin:0 0 14px;
+}
+.book-genres{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin-bottom:14px;
+}
+.mini-tag{
+  font-family:'Special Elite', monospace;
+  font-size:10px;
+  text-transform:uppercase;
+  padding:3px 7px;
+  background:var(--paper);
+  color:var(--ink-soft);
+  border:1px solid var(--card-edge);
+  border-radius:2px;
+}
+.card-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border-top:1px dashed var(--card-edge);
+  padding-top:12px;
+}
+.stamp-btn{
+  border:none;
+  cursor:pointer;
+  width:38px; height:38px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  transition:transform 0.12s ease;
+  flex-shrink:0;
+}
+.stamp-btn:hover{ transform:scale(1.12) rotate(-4deg); }
+.stamp-btn.like{ background:var(--forest); color:#f3ead2; }
+.stamp-btn.like.is-active{ background:var(--stamp-green); box-shadow:0 0 0 3px rgba(63,107,74,0.25); }
+.stamp-btn.dislike{ background:#8a7a5c; color:#f3ead2; }
+.stamp-btn.dislike.is-active{ background:var(--stamp-red); box-shadow:0 0 0 3px rgba(156,59,46,0.25); }
+.shelf-add-btn{
+  margin-left:auto;
+  font-family:'Special Elite', monospace;
+  font-size:11.5px;
+  text-transform:uppercase;
+  letter-spacing:0.04em;
+  background:transparent;
+  border:1.5px solid var(--brass);
+  color:var(--wood);
+  padding:8px 12px;
+  border-radius:3px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.shelf-add-btn:hover{ background:var(--brass); color:#fff; }
+.shelf-add-btn.added{
+  background:var(--brass);
+  color:#fff;
+  opacity:0.7;
+  cursor:default;
+}
+.library-btn{
+  font-family:'Special Elite', monospace;
+  font-size:11.5px;
+  text-transform:uppercase;
+  letter-spacing:0.04em;
+  background:transparent;
+  border:1.5px solid var(--ink-soft);
+  color:var(--ink-soft);
+  padding:8px 10px;
+  border-radius:3px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.library-btn:hover{ background:var(--ink-soft); color:#fff; }
+.location-note{
+  font-family:'Crimson Pro', serif;
+  font-style:italic;
+  font-size:11.5px;
+  color:var(--ink-soft);
+  margin:8px 0 0;
+}
+.modal-backdrop{
+  position:fixed; inset:0;
+  background:rgba(20,15,10,0.55);
+  display:flex; align-items:center; justify-content:center;
+  z-index:60; padding:20px;
+}
+.modal-panel{
+  background:var(--card);
+  border:1px solid var(--card-edge);
+  border-radius:4px;
+  box-shadow:var(--shadow);
+  padding:22px 24px;
+  max-width:420px; width:100%;
+  max-height:80vh; overflow-y:auto;
+}
+.modal-panel h4{
+  font-family:'Playfair Display', serif;
+  margin:0 0 2px;
+  font-size:18px;
+  color:var(--ink);
+}
+.modal-sub{
+  font-style:italic;
+  font-size:13px;
+  color:var(--ink-soft);
+  margin:0 0 16px;
+}
+.modal-loading{
+  font-style:italic;
+  font-size:13.5px;
+  color:var(--ink-soft);
+  margin:0 0 14px;
+}
+.library-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-bottom:6px;
+}
+.library-option{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  text-align:left;
+  background:var(--paper);
+  border:1px solid var(--card-edge);
+  border-radius:3px;
+  padding:10px 14px;
+  cursor:pointer;
+  font-family:'Crimson Pro', serif;
+  font-size:14px;
+  color:var(--ink);
+}
+.library-option:hover{ border-color:var(--forest); background:rgba(63,81,63,0.08); }
+.library-name{ font-weight:600; }
+.library-distance{
+  font-family:'Special Elite', monospace;
+  font-size:11px;
+  color:var(--ink-soft);
+  white-space:nowrap;
+}
+.modal-close{
+  font-family:'Special Elite', monospace;
+  font-size:12px;
+  text-transform:uppercase;
+  background:transparent;
+  border:1.5px solid var(--ink-soft);
+  color:var(--ink-soft);
+  padding:8px 14px;
+  border-radius:3px;
+  cursor:pointer;
+  margin-top:10px;
+}
+.modal-close:hover{ background:var(--ink-soft); color:#fff; }
+
+.empty-state{
+  text-align:center;
+  padding:50px 20px;
+  color:var(--ink-soft);
+}
+.empty-state svg{ margin-bottom:14px; opacity:0.6; }
+.empty-state p{ font-style:italic; font-size:15px; margin:0; }
+
+/* ---------- SHELF (LOG) VIEW ---------- */
+.shelf-groups{
+  display:flex;
+  flex-direction:column;
+  gap:34px;
+}
+.shelf-group h3{
+  font-family:'Playfair Display', serif;
+  font-size:18px;
+  color:var(--wood);
+  border-bottom:3px solid var(--brass);
+  padding-bottom:6px;
+  margin:0 0 16px;
+  display:inline-block;
+}
+.spine-shelf{
+  display:flex;
+  align-items:flex-end;
+  gap:6px;
+  padding:0 4px 14px;
+  border-bottom:14px solid var(--wood-2);
+  border-radius:2px 2px 0 0;
+  min-height:150px;
+  overflow-x:auto;
+  box-shadow: inset 0 -4px 6px rgba(0,0,0,0.15);
+}
+.spine{
+  width:38px;
+  border-radius:3px 3px 0 0;
+  color:#f3ead2;
+  font-family:'Playfair Display', serif;
+  font-weight:700;
+  font-size:12px;
+  writing-mode:vertical-rl;
+  text-orientation:mixed;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:10px 0;
+  cursor:pointer;
+  box-shadow: 1px 0 0 rgba(255,255,255,0.15) inset, -2px 0 4px rgba(0,0,0,0.2);
+  transition:transform 0.12s ease;
+  flex-shrink:0;
+}
+.spine:hover{ transform:translateY(-6px); }
+.spine.selected{ outline:3px solid var(--brass); outline-offset:2px; }
+.shelf-empty-msg{
+  font-style:italic;
+  color:var(--ink-soft);
+  font-size:14px;
+  padding:20px 8px;
+}
+.detail-panel{
+  background:var(--card);
+  border:1px solid var(--card-edge);
+  box-shadow:var(--shadow);
+  padding:18px 22px;
+  margin-top:14px;
+  border-radius:2px;
+}
+.detail-panel h4{
+  font-family:'Playfair Display', serif;
+  margin:0 0 2px;
+  font-size:18px;
+}
+.detail-panel .book-author{ margin-bottom:14px; }
+.detail-row{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.status-select{
+  font-family:'Crimson Pro', serif;
+  font-size:14px;
+  padding:6px 10px;
+  border:1.5px solid var(--forest);
+  border-radius:4px;
+  background:var(--paper);
+  color:var(--ink);
+  cursor:pointer;
+}
+.stars{ display:flex; gap:3px; }
+.star-btn{
+  background:none; border:none; cursor:pointer;
+  font-size:20px; color:var(--card-edge); padding:0; line-height:1;
+}
+.star-btn.filled{ color:var(--brass); }
+.remove-btn{
+  font-family:'Special Elite', monospace;
+  font-size:11.5px;
+  text-transform:uppercase;
+  background:none;
+  border:1.5px solid var(--stamp-red);
+  color:var(--stamp-red);
+  padding:6px 12px;
+  border-radius:3px;
+  cursor:pointer;
+  margin-left:auto;
+}
+.remove-btn:hover{ background:var(--stamp-red); color:#fff; }
+
+/* ---------- TOAST ---------- */
+.toast{
+  position:fixed;
+  bottom:24px;
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--wood-3);
+  color:#f3e6c4;
+  font-family:'Special Elite', monospace;
+  font-size:13px;
+  letter-spacing:0.04em;
+  padding:12px 22px;
+  border-radius:4px;
+  box-shadow:var(--shadow);
+  z-index:50;
+  animation: toast-in 0.2s ease;
+}
+@keyframes toast-in{ from{ opacity:0; transform:translateX(-50%) translateY(10px);} to{opacity:1; transform:translateX(-50%) translateY(0);} }
+
+@media (max-width:600px){
+  .section{ padding:22px 16px; }
+  .header{ padding:20px 16px 16px; }
+  .nameplate h1{ font-size:24px; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+/* ============ DATA ============ */
+const GENRES = ['Mystery','Fantasy','Sci-Fi','Romance','Horror','Thriller','Historical Fiction','Literary Fiction','Adventure','Comedy','Memoir','Poetry','Courtroom Drama','Dystopian','Crime','Espionage','War','Western','Coming-of-Age','Magical Realism','True Crime','Biography','Self-Help','Short Stories'];
+const GENRE_CODE = {Mystery:'MYS',Fantasy:'FAN','Sci-Fi':'SF',Romance:'ROM',Horror:'HOR',Thriller:'THR','Historical Fiction':'HF','Literary Fiction':'LIT',Adventure:'ADV',Comedy:'COM',Memoir:'MEM',Poetry:'POE','Courtroom Drama':'CRT',Dystopian:'DYS',Crime:'CRM',Espionage:'ESP',War:'WAR',Western:'WST','Coming-of-Age':'COA','Magical Realism':'MR','True Crime':'TC',Biography:'BIO','Self-Help':'SH','Short Stories':'SS'};
+const AGE_LABEL = {young:'Ages 8–12', teen:'Ages 13–17', adult:'Ages 18+'};
+const AGE_CODE = {young:'Y', teen:'T', adult:'A'};
+const SPINE_COLORS = ['#4a5c48','#5a3d28','#6e4a3f','#3d5a6b','#7a4a4a','#5c5238','#3f6b4a','#8a5a3d','#4a4a6b','#6b3f4a'];
+
+const BOOKS = [
+ {id:'b1',title:"Percy Jackson and the Lightning Thief",author:"Rick Riordan",genres:['Fantasy','Adventure'],age:'young',blurb:"A boy discovers he's the son of a Greek god and gets pulled into a quest across a modern-day Olympus."},
+ {id:'b2',title:"The Wild Robot",author:"Peter Brown",genres:['Adventure','Sci-Fi'],age:'young',blurb:"A robot shipwrecked on a wild island slowly learns to survive, and to belong, among the animals there."},
+ {id:'b3',title:"Holes",author:"Louis Sachar",genres:['Adventure','Mystery','Comedy'],age:'young',blurb:"A boy sentenced to dig holes at a strange desert camp uncovers a buried family curse and hidden treasure."},
+ {id:'b4',title:"Charlotte's Web",author:"E.B. White",genres:['Literary Fiction','Adventure'],age:'young',blurb:"A barn spider spins words into her web to save the life of a pig she has come to love."},
+ {id:'b5',title:"The Mysterious Benedict Society",author:"Trenton Lee Stewart",genres:['Mystery','Adventure'],age:'young',blurb:"Four gifted children go undercover at a strange academy to unravel a scheme threatening the world."},
+ {id:'b6',title:"Because of Winn-Dixie",author:"Kate DiCamillo",genres:['Literary Fiction','Comedy'],age:'young',blurb:"A stray dog helps a lonely girl in a new town stitch together an unlikely circle of friends."},
+ {id:'b7',title:"The One and Only Ivan",author:"Katherine Applegate",genres:['Literary Fiction'],age:'young',blurb:"A gorilla living in a shopping-mall enclosure makes a quiet promise to a baby elephant."},
+ {id:'b8',title:"When You Reach Me",author:"Rebecca Stead",genres:['Mystery','Sci-Fi'],age:'young',blurb:"Mysterious notes start arriving that seem to know things about the future before they happen."},
+ {id:'b9',title:"The Land of Stories",author:"Chris Colfer",genres:['Fantasy','Adventure'],age:'young',blurb:"Twins fall through a storybook into a world where every fairy tale they know is still unfolding."},
+ {id:'b10',title:"Frindle",author:"Andrew Clements",genres:['Comedy'],age:'young',blurb:"A fifth grader invents a new word for pen and accidentally starts a movement his teacher can't stop."},
+ {id:'b11',title:"The Hunger Games",author:"Suzanne Collins",genres:['Sci-Fi','Thriller','Adventure'],age:'teen',blurb:"A girl volunteers to fight to the death in a televised arena to protect her younger sister."},
+ {id:'b12',title:"Six of Crows",author:"Leigh Bardugo",genres:['Fantasy','Adventure','Thriller'],age:'teen',blurb:"Six outcasts with a shared grudge attempt an impossible heist inside an impenetrable fortress."},
+ {id:'b13',title:"The Fault in Our Stars",author:"John Green",genres:['Romance','Literary Fiction'],age:'teen',blurb:"Two teenagers meet in a cancer support group and fall into a love story that refuses to be small."},
+ {id:'b14',title:"Legend",author:"Marie Lu",genres:['Sci-Fi','Thriller'],age:'teen',blurb:"A prodigy soldier and a notorious criminal end up on the same side of a conspiracy neither expected."},
+ {id:'b15',title:"The Giver",author:"Lois Lowry",genres:['Sci-Fi','Literary Fiction'],age:'teen',blurb:"A boy chosen to hold his community's suppressed memories begins to see what utopia has cost."},
+ {id:'b16',title:"Speak",author:"Laurie Halse Anderson",genres:['Literary Fiction'],age:'teen',blurb:"A freshman who has stopped speaking finds her voice again through an unlikely art class."},
+ {id:'b17',title:"An Ember in the Ashes",author:"Sabaa Tahir",genres:['Fantasy','Adventure'],age:'teen',blurb:"A scholar's daughter and a reluctant soldier are drawn together inside a brutal military academy."},
+ {id:'b18',title:"Eleanor & Park",author:"Rainbow Rowell",genres:['Romance','Literary Fiction'],age:'teen',blurb:"Two misfit teens fall for each other over comic books and a shared bus seat in 1986."},
+ {id:'b19',title:"The Book Thief",author:"Markus Zusak",genres:['Historical Fiction','Literary Fiction'],age:'teen',blurb:"Death himself narrates the story of a girl who steals books in Nazi Germany to survive the unbearable."},
+ {id:'b20',title:"Shadow and Bone",author:"Leigh Bardugo",genres:['Fantasy','Romance'],age:'teen',blurb:"An orphan mapmaker discovers a rare power that could unite her war-torn country, or destroy her."},
+ {id:'b21',title:"Long Way Down",author:"Jason Reynolds",genres:['Poetry','Literary Fiction'],age:'teen',blurb:"A single elevator ride, told in verse, forces a boy to reconsider a decision he thought was already made."},
+ {id:'b22',title:"Legendborn",author:"Tracy Deonn",genres:['Fantasy','Mystery'],age:'teen',blurb:"A grieving teen uncovers a secret society descended from Arthurian legend hiding on her college campus."},
+ {id:'b23',title:"The Name of the Wind",author:"Patrick Rothfuss",genres:['Fantasy','Adventure'],age:'adult',blurb:"A legendary figure in hiding finally tells the true story of his rise from orphan to myth."},
+ {id:'b24',title:"Gone Girl",author:"Gillian Flynn",genres:['Thriller','Mystery'],age:'adult',blurb:"When a wife vanishes on her anniversary, the marriage underneath the investigation turns out to be the real mystery."},
+ {id:'b25',title:"Project Hail Mary",author:"Andy Weir",genres:['Sci-Fi','Adventure','Comedy'],age:'adult',blurb:"A lone astronaut wakes with no memory on a mission to save humanity, and isn't alone for long."},
+ {id:'b26',title:"The Silent Patient",author:"Alex Michaelides",genres:['Thriller','Mystery'],age:'adult',blurb:"A woman stops speaking the day she is accused of murdering her husband, and a therapist becomes obsessed with why."},
+ {id:'b27',title:"Circe",author:"Madeline Miller",genres:['Fantasy','Literary Fiction'],age:'adult',blurb:"A minor goddess exiled to a lonely island slowly becomes one of mythology's most formidable witches."},
+ {id:'b28',title:"Where the Crawdads Sing",author:"Delia Owens",genres:['Mystery','Literary Fiction','Romance'],age:'adult',blurb:"A girl raised alone in the marsh becomes the prime suspect when a local man is found dead."},
+ {id:'b29',title:"The Seven Husbands of Evelyn Hugo",author:"Taylor Jenkins Reid",genres:['Romance','Literary Fiction'],age:'adult',blurb:"An aging Hollywood icon finally tells a young journalist the truth behind each of her seven marriages."},
+ {id:'b30',title:"Educated",author:"Tara Westover",genres:['Memoir'],age:'adult',blurb:"A woman raised off the grid in rural Idaho claws her way to a formal education, and away from her family."},
+ {id:'b31',title:"Born a Crime",author:"Trevor Noah",genres:['Memoir','Comedy'],age:'adult',blurb:"A comedian recalls a childhood in apartheid South Africa where his very existence was illegal."},
+ {id:'b32',title:"Mexican Gothic",author:"Silvia Moreno-Garcia",genres:['Horror','Historical Fiction'],age:'adult',blurb:"A socialite travels to a decaying countryside estate and finds the house itself may be the danger."},
+ {id:'b33',title:"The Haunting of Hill House",author:"Shirley Jackson",genres:['Horror','Literary Fiction'],age:'adult',blurb:"Four strangers agree to spend the summer in a notoriously unsettled house, and the house takes notice."},
+ {id:'b34',title:"Dune",author:"Frank Herbert",genres:['Sci-Fi','Adventure'],age:'adult',blurb:"A duke's son is thrust into a desert planet's politics, religion, and the fight over its most valuable resource."},
+ {id:'b35',title:"Pride and Prejudice",author:"Jane Austen",genres:['Romance','Comedy','Literary Fiction'],age:'adult',blurb:"A sharp-tongued young woman and a proud, wealthy gentleman must overturn their first impressions of each other."},
+ {id:'b36',title:"All the Light We Cannot See",author:"Anthony Doerr",genres:['Historical Fiction','Literary Fiction'],age:'adult',blurb:"A blind French girl and a German boy's paths edge closer together across the chaos of World War II."},
+ {id:'b37',title:"The Martian",author:"Andy Weir",genres:['Sci-Fi','Adventure','Comedy'],age:'adult',blurb:"An astronaut stranded alone on Mars has to science his way through impossible odds to survive."},
+ {id:'b38',title:"Mistborn: The Final Empire",author:"Brandon Sanderson",genres:['Fantasy','Adventure'],age:'adult',blurb:"A street thief with a rare power is recruited into a plot to overthrow an immortal, all-seeing emperor."},
+ {id:'b39',title:"Big Little Lies",author:"Liane Moriarty",genres:['Mystery','Thriller','Comedy'],age:'adult',blurb:"Three mothers' tangled secrets in a seaside town spill out around a school trivia night gone wrong."},
+ {id:'b40',title:"The Thursday Murder Club",author:"Richard Osman",genres:['Mystery','Comedy'],age:'adult',blurb:"Four retirees in a quiet village turn their cold-case hobby into a real, and dangerous, investigation."},
+ {id:'b41',title:"Klara and the Sun",author:"Kazuo Ishiguro",genres:['Sci-Fi','Literary Fiction'],age:'adult',blurb:"An artificial companion observes the family that bought her with quiet, devoted, unsettling attention."},
+ {id:'b42',title:"The Song of Achilles",author:"Madeline Miller",genres:['Historical Fiction','Romance','Literary Fiction'],age:'adult',blurb:"An exiled prince and the greatest warrior of his age grow up together on the eve of the Trojan War."},
+ {id:'b43',title:"It",author:"Stephen King",genres:['Horror','Thriller'],age:'adult',blurb:"A group of childhood friends reunite decades later to finish off the evil that once haunted their town."},
+ {id:'b44',title:"Bel Canto",author:"Ann Patchett",genres:['Literary Fiction','Romance'],age:'adult',blurb:"A birthday party held hostage by rebels slowly transforms into something closer to a fragile, shared world."},
+ {id:'b45',title:"Leave the World Behind",author:"Rumaan Alam",genres:['Thriller','Literary Fiction'],age:'adult',blurb:"A vacationing family's night is interrupted by strangers at the door, and the outside world going quiet."},
+ {id:'b46',title:"To Kill a Mockingbird",author:"Harper Lee",genres:['Courtroom Drama','Historical Fiction','Coming-of-Age'],age:'teen',blurb:"A small-town lawyer defends a Black man against false charges while his children learn hard truths about their neighbors."},
+ {id:'b47',title:"Presumed Innocent",author:"Scott Turow",genres:['Courtroom Drama','Thriller','Mystery'],age:'adult',blurb:"A prosecutor is assigned to investigate the murder of a colleague, then finds himself the prime suspect."},
+ {id:'b48',title:"A Time to Kill",author:"John Grisham",genres:['Courtroom Drama','Thriller'],age:'adult',blurb:"A small-town lawyer takes on an explosive case after a father takes justice into his own hands."},
+ {id:'b49',title:"Fahrenheit 451",author:"Ray Bradbury",genres:['Dystopian','Sci-Fi','Literary Fiction'],age:'teen',blurb:"A fireman whose job is burning books starts to wonder what's actually inside the ones he destroys."},
+ {id:'b50',title:"1984",author:"George Orwell",genres:['Dystopian','Sci-Fi','Literary Fiction'],age:'adult',blurb:"A low-level bureaucrat begins to question the all-seeing Party, in a state where even thought is monitored."},
+ {id:'b51',title:"The Handmaid's Tale",author:"Margaret Atwood",genres:['Dystopian','Literary Fiction'],age:'adult',blurb:"In a totalitarian regime built on control of fertility, a woman is reduced to her body's function alone."},
+ {id:'b52',title:"The Godfather",author:"Mario Puzo",genres:['Crime','Literary Fiction'],age:'adult',blurb:"The reluctant heir to a powerful crime family is pulled deeper into the business he swore to avoid."},
+ {id:'b53',title:"Sharp Objects",author:"Gillian Flynn",genres:['Crime','Thriller','Mystery'],age:'adult',blurb:"A reporter returns to her hometown to cover a murder and finds her own family's history just as dark."},
+ {id:'b54',title:"The Spy Who Came in from the Cold",author:"John le Carré",genres:['Espionage','Thriller'],age:'adult',blurb:"An aging British agent is sent on one last Cold War mission that may cost him everything he believes in."},
+ {id:'b55',title:"Red Sparrow",author:"Jason Matthews",genres:['Espionage','Thriller'],age:'adult',blurb:"A Russian intelligence officer and an American CIA handler are drawn into a dangerous game of mutual seduction and betrayal."},
+ {id:'b56',title:"All Quiet on the Western Front",author:"Erich Maria Remarque",genres:['War','Historical Fiction','Literary Fiction'],age:'adult',blurb:"A young German soldier's account of the physical and psychological toll of trench warfare in World War I."},
+ {id:'b57',title:"The Things They Carried",author:"Tim O'Brien",genres:['War','Literary Fiction','Short Stories'],age:'adult',blurb:"A linked collection of stories about the objects, memories, and lies American soldiers carried through Vietnam."},
+ {id:'b58',title:"Lonesome Dove",author:"Larry McMurtry",genres:['Western','Adventure','Historical Fiction'],age:'adult',blurb:"Two aging Texas Rangers drive a stolen herd of cattle from the border all the way to Montana."},
+ {id:'b59',title:"True Grit",author:"Charles Portis",genres:['Western','Adventure','Comedy'],age:'teen',blurb:"A fourteen-year-old girl hires a drunken, one-eyed marshal to help her track down her father's killer."},
+ {id:'b60',title:"The Perks of Being a Wallflower",author:"Stephen Chbosky",genres:['Coming-of-Age','Literary Fiction','Romance'],age:'teen',blurb:"A shy freshman finds his footing through letters to a stranger, new friends, and one unforgettable mixtape."},
+ {id:'b61',title:"The Outsiders",author:"S.E. Hinton",genres:['Coming-of-Age','Literary Fiction','Adventure'],age:'teen',blurb:"A teenager caught between two rival gangs discovers loyalty and loss can cut both ways."},
+ {id:'b62',title:"Like Water for Chocolate",author:"Laura Esquivel",genres:['Magical Realism','Romance','Literary Fiction'],age:'adult',blurb:"A young woman forbidden to marry pours her longing into the meals she cooks, with strange and powerful effects."},
+ {id:'b63',title:"One Hundred Years of Solitude",author:"Gabriel García Márquez",genres:['Magical Realism','Literary Fiction','Historical Fiction'],age:'adult',blurb:"Seven generations of one family live, love, and repeat their mistakes in the strange town of Macondo."},
+ {id:'b64',title:"In Cold Blood",author:"Truman Capote",genres:['True Crime','Literary Fiction'],age:'adult',blurb:"A meticulous reconstruction of a real quadruple murder in rural Kansas and the two men who committed it."},
+ {id:'b65',title:"I'll Be Gone in the Dark",author:"Michelle McNamara",genres:['True Crime','Memoir'],age:'adult',blurb:"A journalist's obsessive hunt for a serial predator who evaded capture for decades."},
+ {id:'b66',title:"Steve Jobs",author:"Walter Isaacson",genres:['Biography'],age:'adult',blurb:"An unflinching look at the visionary, difficult founder who shaped the personal computer and the smartphone."},
+ {id:'b67',title:"Alexander Hamilton",author:"Ron Chernow",genres:['Biography'],age:'adult',blurb:"The sweeping life story of an orphaned immigrant who helped invent the American financial system."},
+ {id:'b68',title:"Atomic Habits",author:"James Clear",genres:['Self-Help'],age:'adult',blurb:"A practical framework for building good habits and breaking bad ones through small, repeatable changes."},
+ {id:'b69',title:"Interpreter of Maladies",author:"Jhumpa Lahiri",genres:['Short Stories','Literary Fiction'],age:'adult',blurb:"A collection of quietly devastating stories about Indian and Indian-American lives caught between two worlds."},
+ {id:'b70',title:"Matilda",author:"Roald Dahl",genres:['Comedy','Fantasy'],age:'young',blurb:"A brilliant little girl with a talent for mischief discovers she has a power far stranger than her reading habit."},
+ {id:'b71',title:"Harry Potter and the Sorcerer's Stone",author:"J.K. Rowling",genres:['Fantasy','Adventure'],age:'young',blurb:"An orphan raised in a cupboard learns he belongs to a hidden world of wizards, and to a much bigger story."},
+ {id:'b72',title:"A Wrinkle in Time",author:"Madeleine L'Engle",genres:['Sci-Fi','Fantasy','Adventure'],age:'young',blurb:"A girl, her brother, and a friend tesser across the universe to rescue their scientist father from a growing darkness."},
+ {id:'b73',title:"The Lion, the Witch and the Wardrobe",author:"C.S. Lewis",genres:['Fantasy','Adventure'],age:'young',blurb:"Four siblings step through an old wardrobe into a snowbound kingdom waiting for someone to break its endless winter."},
+ {id:'b74',title:"Diary of a Wimpy Kid",author:"Jeff Kinney",genres:['Comedy'],age:'young',blurb:"A middle schooler's illustrated journal chronicles his doomed schemes to become popular without doing any actual work."},
+ {id:'b75',title:"Bridge to Terabithia",author:"Katherine Paterson",genres:['Literary Fiction','Fantasy'],age:'young',blurb:"Two lonely kids invent a secret kingdom in the woods that becomes more real, and more fragile, than either expects."},
+ {id:'b76',title:"The Tale of Despereaux",author:"Kate DiCamillo",genres:['Fantasy','Adventure'],age:'young',blurb:"An undersized mouse with oversized ears falls in love with a human princess and sets off to save her from the dungeon below."},
+ {id:'b77',title:"Ramona Quimby, Age 8",author:"Beverly Cleary",genres:['Comedy'],age:'young',blurb:"A spirited third grader navigates a new school, a stretched family budget, and the general chaos of being herself."},
+ {id:'b78',title:"James and the Giant Peach",author:"Roald Dahl",genres:['Fantasy','Adventure','Comedy'],age:'young',blurb:"An orphan escapes his dreadful aunts inside a peach the size of a house, crewed by a very unusual set of insects."},
+ {id:'b79',title:"The Phantom Tollbooth",author:"Norton Juster",genres:['Fantasy','Adventure','Comedy'],age:'young',blurb:"A bored boy drives through a toy tollbooth into a kingdom where words, numbers, and logic itself are up for grabs."},
+ {id:'b80',title:"Hatchet",author:"Gary Paulsen",genres:['Adventure'],age:'young',blurb:"After a plane crash strands him alone in the Canadian wilderness, a boy has only a hatchet and his own wits to survive."},
+ {id:'b81',title:"Wonder",author:"R.J. Palacio",genres:['Literary Fiction','Coming-of-Age'],age:'young',blurb:"A boy with a facial difference starts mainstream school for the first time and slowly changes how his classmates see him, and each other."},
+ {id:'b82',title:"The BFG",author:"Roald Dahl",genres:['Fantasy','Comedy','Adventure'],age:'young',blurb:"A girl is whisked away by a gentle giant who bottles dreams, and together they take on the child-eating giants next door."},
+ {id:'b83',title:"Number the Stars",author:"Lois Lowry",genres:['Historical Fiction','War'],age:'young',blurb:"A Danish girl helps hide her best friend's Jewish family from the Nazis during the occupation of Copenhagen."},
+ {id:'b84',title:"Al Capone Does My Shirts",author:"Gennifer Choldenko",genres:['Historical Fiction','Comedy'],age:'young',blurb:"A boy growing up on Alcatraz Island in the 1930s gets tangled up with the prison's most notorious resident."},
+ {id:'b85',title:"The Westing Game",author:"Ellen Raskin",genres:['Mystery','Comedy'],age:'young',blurb:"Sixteen unlikely heirs are gathered for a game of wits to solve the murder of the eccentric millionaire who left them everything."},
+ {id:'b86',title:"Harriet the Spy",author:"Louise Fitzhugh",genres:['Mystery','Coming-of-Age'],age:'young',blurb:"An aspiring writer who spies on her neighbors and records everything in her notebook has to face what happens when it's found."},
+ {id:'b87',title:"Anne of Green Gables",author:"L.M. Montgomery",genres:['Coming-of-Age','Comedy'],age:'young',blurb:"A talkative orphan sent to a farm by mistake wins over the siblings who almost sent her back."},
+ {id:'b88',title:"The Wind in the Willows",author:"Kenneth Grahame",genres:['Adventure','Comedy'],age:'young',blurb:"A mole, a rat, a badger, and one reckless toad share riverbank adventures and one very ill-advised motorcar."},
+ {id:'b89',title:"Peter Pan",author:"J.M. Barrie",genres:['Fantasy','Adventure'],age:'young',blurb:"A boy who refuses to grow up leads three siblings to a floating island of pirates, fairies, and permanent childhood."},
+ {id:'b90',title:"Little Women",author:"Louisa May Alcott",genres:['Coming-of-Age','Historical Fiction','Literary Fiction'],age:'young',blurb:"Four sisters growing up during the Civil War chase very different dreams while trying to hold their family together."},
+ {id:'b91',title:"The Hobbit",author:"J.R.R. Tolkien",genres:['Fantasy','Adventure','Comedy'],age:'young',blurb:"A comfort-loving hobbit is talked into a treasure quest involving dwarves, trolls, and one very large dragon."},
+ {id:'b92',title:"Treasure Island",author:"Robert Louis Stevenson",genres:['Adventure'],age:'young',blurb:"A boy sets sail with a crew of dubious sailors after a map leads them toward a dead pirate's buried fortune."},
+ {id:'b93',title:"Are You There God? It's Me, Margaret",author:"Judy Blume",genres:['Coming-of-Age','Comedy'],age:'young',blurb:"A sixth grader navigates new friends, a new town, and the confusing business of growing up, one honest conversation with God at a time."},
+ {id:'b94',title:"Shane",author:"Jack Schaefer",genres:['Western','Adventure'],age:'young',blurb:"A mysterious drifter helps a homesteading family stand up to a ruthless cattle baron, and becomes a hero to their young son."},
+ {id:'b95',title:"Divergent",author:"Veronica Roth",genres:['Dystopian','Sci-Fi','Adventure'],age:'teen',blurb:"In a city split into rigid factions, a girl whose mind refuses to fit any single one has to hide what she really is."},
+ {id:'b96',title:"The Maze Runner",author:"James Dashner",genres:['Dystopian','Sci-Fi','Thriller'],age:'teen',blurb:"A boy wakes with no memory at the center of a deadly, shifting maze, alongside others trying to find a way out."},
+ {id:'b97',title:"Red Queen",author:"Victoria Aveyard",genres:['Fantasy','Dystopian','Romance'],age:'teen',blurb:"A girl from the powerless red-blooded class discovers a power that could unravel the silver-blooded ruling class entirely."},
+ {id:'b98',title:"Throne of Glass",author:"Sarah J. Maas",genres:['Fantasy','Adventure','Romance'],age:'teen',blurb:"An imprisoned assassin is offered her freedom if she can win a brutal competition to become the king's champion."},
+ {id:'b99',title:"A Court of Thorns and Roses",author:"Sarah J. Maas",genres:['Fantasy','Romance'],age:'teen',blurb:"A huntress taken captive in a magical realm finds herself bound to a fae court, and drawn to its dangerous ruler."},
+ {id:'b100',title:"We Were Liars",author:"E. Lockhart",genres:['Mystery','Literary Fiction'],age:'teen',blurb:"A girl returns to her family's private island after an accident she can't fully remember, and starts digging for the truth."},
+ {id:'b101',title:"Simon vs. the Homo Sapiens Agenda",author:"Becky Albertalli",genres:['Romance','Comedy','Coming-of-Age'],age:'teen',blurb:"A closeted teen falls for an anonymous online pen pal while dodging a classmate threatening to out him."},
+ {id:'b102',title:"Turtles All the Way Down",author:"John Green",genres:['Literary Fiction','Mystery'],age:'teen',blurb:"A teenager caught in spirals of intrusive thought tries to solve a local mystery while barely holding her own mind together."},
+ {id:'b103',title:"Looking for Alaska",author:"John Green",genres:['Literary Fiction','Coming-of-Age'],age:'teen',blurb:"A boy who leaves home for boarding school falls for a girl whose disappearance he spends the rest of the year trying to understand."},
+ {id:'b104',title:"Paper Towns",author:"John Green",genres:['Mystery','Coming-of-Age'],age:'teen',blurb:"A boy follows a trail of clues left by the girl next door after she vanishes the night of their first real adventure together."},
+ {id:'b105',title:"The Hate U Give",author:"Angie Thomas",genres:['Literary Fiction','Coming-of-Age'],age:'teen',blurb:"A teenager who witnesses a police shooting of her childhood friend has to find her voice between two worlds that expect her to stay silent."},
+ {id:'b106',title:"Children of Blood and Bone",author:"Tomi Adeyemi",genres:['Fantasy','Adventure'],age:'teen',blurb:"A girl sets out to restore the magic stripped from her people, racing a ruthless prince who wants it gone for good."},
+ {id:'b107',title:"Illuminae",author:"Amie Kaufman & Jay Kristoff",genres:['Sci-Fi','Thriller'],age:'teen',blurb:"Told through leaked files and transcripts, two exes flee a corporate war zone aboard ships hiding a very dangerous secret."},
+ {id:'b108',title:"Scythe",author:"Neal Shusterman",genres:['Sci-Fi','Dystopian','Thriller'],age:'teen',blurb:"In a world that conquered death, two teens are apprenticed to the only people still allowed to end a life, and start to question it."},
+ {id:'b109',title:"The 5th Wave",author:"Rick Yancey",genres:['Sci-Fi','Dystopian','Thriller'],age:'teen',blurb:"After four waves of alien attack have gutted humanity, a girl alone in the woods has to decide who's left to trust."},
+ {id:'b110',title:"Cinder",author:"Marissa Meyer",genres:['Sci-Fi','Fantasy','Romance'],age:'teen',blurb:"A gifted mechanic who happens to be part-cyborg gets swept into palace politics, a plague, and a prince who doesn't know her secret."},
+ {id:'b111',title:"Aristotle and Dante Discover the Secrets of the Universe",author:"Benjamin Alire Sáenz",genres:['Romance','Coming-of-Age','Literary Fiction'],age:'teen',blurb:"Two Mexican-American teenagers' unlikely friendship one summer slowly turns into something neither has words for yet."},
+ {id:'b112',title:"The Sun Is Also a Star",author:"Nicola Yoon",genres:['Romance','Literary Fiction'],age:'teen',blurb:"A skeptic on the verge of deportation and a hopeless romantic cross paths in New York with only one day to change each other's minds."},
+ {id:'b113',title:"The Selection",author:"Kiera Cass",genres:['Romance','Dystopian'],age:'teen',blurb:"A girl from the lowest caste is chosen to compete for a prince's hand in a televised contest she never wanted to enter."},
+ {id:'b114',title:"Shatter Me",author:"Tahereh Mafi",genres:['Dystopian','Romance','Sci-Fi'],age:'teen',blurb:"A girl whose touch is lethal is recruited by a totalitarian regime that wants to turn her deadly gift into a weapon."},
+ {id:'b115',title:"City of Bones",author:"Cassandra Clare",genres:['Fantasy','Adventure','Romance'],age:'teen',blurb:"A girl who watches a murder no one else can see is pulled into a hidden world of demon hunters living in plain sight."},
+ {id:'b116',title:"Ready Player One",author:"Ernest Cline",genres:['Sci-Fi','Adventure'],age:'teen',blurb:"A teenager hunts for an easter egg hidden inside a vast virtual reality, worth an inheritance and control of the entire system."},
+ {id:'b117',title:"Every Day",author:"David Levithan",genres:['Romance','Sci-Fi','Literary Fiction'],age:'teen',blurb:"A being who wakes in a different body every day breaks their own rule and falls for someone they can't stay near."},
+ {id:'b118',title:"I Am Number Four",author:"Pittacus Lore",genres:['Sci-Fi','Adventure','Thriller'],age:'teen',blurb:"An alien refugee hiding as an ordinary teenager knows he's next on a hit list working its way down a very short number."},
+ {id:'b119',title:"Warcross",author:"Marie Lu",genres:['Sci-Fi','Thriller'],age:'teen',blurb:"A teenage hacker is recruited by the billionaire creator of a global virtual game to catch a security threat from the inside."},
+ {id:'b120',title:"The Inheritance Games",author:"Jennifer Lynn Barnes",genres:['Mystery','Thriller','Romance'],age:'teen',blurb:"A girl inherits a stranger's entire fortune and has to survive his suspicious family long enough to find out why."},
+ {id:'b121',title:"One of Us Is Lying",author:"Karen M. McManus",genres:['Mystery','Thriller'],age:'teen',blurb:"Five students walk into detention, only four walk out, and each of the survivors has a reason to have wanted him gone."},
+ {id:'b122',title:"A Good Girl's Guide to Murder",author:"Holly Jackson",genres:['Mystery','Thriller'],age:'teen',blurb:"A high schooler turns her senior capstone project into a real investigation of a murder her town already considers solved."},
+ {id:'b123',title:"Ender's Game",author:"Orson Scott Card",genres:['Sci-Fi','Adventure'],age:'teen',blurb:"A brilliant child is trained through war games at a military academy to command humanity's fleet against an alien threat."},
+ {id:'b124',title:"The Catcher in the Rye",author:"J.D. Salinger",genres:['Literary Fiction','Coming-of-Age'],age:'teen',blurb:"A restless teenager wanders New York for a few days after leaving school, unraveling in his own sharp, funny, wounded voice."},
+ {id:'b125',title:"The Diary of a Young Girl",author:"Anne Frank",genres:['Memoir','Biography','War','Historical Fiction'],age:'teen',blurb:"A teenager's real diary from two years spent hiding from the Nazis, written with startling clarity, hope, and humor."},
+ {id:'b126',title:"The Way of Kings",author:"Brandon Sanderson",genres:['Fantasy','Adventure'],age:'adult',blurb:"A fractured kingdom's soldiers, scholars, and outcasts are drawn toward an ancient magic system rising back into the world."},
+ {id:'b127',title:"A Game of Thrones",author:"George R.R. Martin",genres:['Fantasy','Adventure','War'],age:'adult',blurb:"Noble houses maneuver for control of an iron throne while an old, forgotten threat stirs beyond an enormous wall of ice."},
+ {id:'b128',title:"The Fellowship of the Ring",author:"J.R.R. Tolkien",genres:['Fantasy','Adventure'],age:'adult',blurb:"A hobbit and eight companions set out to destroy a ring of power before it falls into the hands that forged it."},
+ {id:'b129',title:"The Night Circus",author:"Erin Morgenstern",genres:['Fantasy','Romance','Literary Fiction'],age:'adult',blurb:"Two young illusionists bound to a mysterious competition fall in love inside a black-and-white circus that only opens at night."},
+ {id:'b130',title:"American Gods",author:"Neil Gaiman",genres:['Fantasy','Adventure'],age:'adult',blurb:"An ex-convict is recruited by a con man who may be an old god, on a road trip gathering forces for a coming war."},
+ {id:'b131',title:"The Lies of Locke Lamora",author:"Scott Lynch",genres:['Fantasy','Adventure','Crime'],age:'adult',blurb:"A gang of con artists running elaborate long cons on the nobility find themselves targeted by someone even better at their own game."},
+ {id:'b132',title:"Jonathan Strange & Mr Norrell",author:"Susanna Clarke",genres:['Fantasy','Historical Fiction'],age:'adult',blurb:"Two rival magicians attempt to revive English magic during the Napoleonic Wars, with consequences neither can control."},
+ {id:'b133',title:"The Priory of the Orange Tree",author:"Samantha Shannon",genres:['Fantasy','Adventure'],age:'adult',blurb:"A queen's bodyguard, a dragon rider, and a scholar are drawn together as an ancient, sleeping evil begins to wake."},
+ {id:'b134',title:"Uprooted",author:"Naomi Novik",genres:['Fantasy','Romance','Adventure'],age:'adult',blurb:"A village girl is taken by a reclusive wizard as payment for his protection, and finds she has more power than he bargained for."},
+ {id:'b135',title:"The Poppy War",author:"R.F. Kuang",genres:['Fantasy','War','Adventure'],age:'adult',blurb:"A war orphan's brilliant test score gets her into an elite military academy, and into a war that will awaken a terrible power in her."},
+ {id:'b136',title:"Foundation",author:"Isaac Asimov",genres:['Sci-Fi'],age:'adult',blurb:"A mathematician predicts the fall of a galactic empire and sets up a foundation to shorten the dark age that follows."},
+ {id:'b137',title:"Neuromancer",author:"William Gibson",genres:['Sci-Fi','Thriller'],age:'adult',blurb:"A washed-up hacker is offered one last job that could restore his abilities, if the job doesn't kill him first."},
+ {id:'b138',title:"Snow Crash",author:"Neal Stephenson",genres:['Sci-Fi','Comedy','Adventure'],age:'adult',blurb:"A pizza-delivery hacker and a skateboard courier chase down a digital drug that's frying real minds through a virtual world."},
+ {id:'b139',title:"The Left Hand of Darkness",author:"Ursula K. Le Guin",genres:['Sci-Fi','Literary Fiction'],age:'adult',blurb:"An envoy sent to a genderless icebound planet has to navigate a culture, and a politics, built on nothing he understands."},
+ {id:'b140',title:"Hyperion",author:"Dan Simmons",genres:['Sci-Fi','Adventure'],age:'adult',blurb:"Seven pilgrims traveling to a mysterious world-ending artifact each tell the story of why they were chosen for the journey."},
+ {id:'b141',title:"The Three-Body Problem",author:"Liu Cixin",genres:['Sci-Fi','Mystery'],age:'adult',blurb:"A physicist investigating a string of scientist suicides uncovers a game, a signal, and a civilization already on its way."},
+ {id:'b142',title:"Station Eleven",author:"Emily St. John Mandel",genres:['Sci-Fi','Dystopian','Literary Fiction'],age:'adult',blurb:"Twenty years after a pandemic collapses civilization, a traveling troupe of actors keeps performing Shakespeare for the survivors."},
+ {id:'b143',title:"Recursion",author:"Blake Crouch",genres:['Sci-Fi','Thriller'],age:'adult',blurb:"A detective and a neuroscientist race to stop a memory technology that's quietly unraveling the fabric of time itself."},
+ {id:'b144',title:"The Martian Chronicles",author:"Ray Bradbury",genres:['Sci-Fi','Short Stories'],age:'adult',blurb:"A linked cycle of stories follows humanity's colonization of Mars, and everything it fails to learn along the way."},
+ {id:'b145',title:"And Then There Were None",author:"Agatha Christie",genres:['Mystery','Thriller'],age:'adult',blurb:"Ten strangers lured to an isolated island are killed off one by one, each death matching an old nursery rhyme."},
+ {id:'b146',title:"Murder on the Orient Express",author:"Agatha Christie",genres:['Mystery'],age:'adult',blurb:"A famous detective snowed in aboard a luxury train has one night to find a killer among a very carefully chosen set of suspects."},
+ {id:'b147',title:"The Girl with the Dragon Tattoo",author:"Stieg Larsson",genres:['Crime','Thriller','Mystery'],age:'adult',blurb:"A disgraced journalist and a brilliant, damaged hacker dig into a decades-old disappearance tied to a powerful family's darkest secrets."},
+ {id:'b148',title:"In the Woods",author:"Tana French",genres:['Mystery','Crime'],age:'adult',blurb:"A detective investigating a child's murder must confront the unsolved disappearance of his own childhood friends in the same woods."},
+ {id:'b149',title:"The Da Vinci Code",author:"Dan Brown",genres:['Thriller','Mystery','Adventure'],age:'adult',blurb:"A symbologist and a cryptologist follow a trail of clues hidden in famous artworks after a curator's murder at the Louvre."},
+ {id:'b150',title:"Rebecca",author:"Daphne du Maurier",genres:['Mystery','Romance','Horror'],age:'adult',blurb:"A young bride moves into her husband's grand estate only to find the shadow of his first wife still runs the household."},
+ {id:'b151',title:"The Talented Mr. Ripley",author:"Patricia Highsmith",genres:['Crime','Thriller','Literary Fiction'],age:'adult',blurb:"A young con man sent to retrieve a wealthy friend from Italy decides he'd rather become him instead."},
+ {id:'b152',title:"Devil in a Blue Dress",author:"Walter Mosley",genres:['Crime','Mystery','Historical Fiction'],age:'adult',blurb:"A newly unemployed Black WWII veteran in 1940s Los Angeles takes a job finding a missing woman that no one wants found."},
+ {id:'b153',title:"The Cuckoo's Calling",author:"Robert Galbraith",genres:['Mystery','Crime'],age:'adult',blurb:"A war-veteran-turned-private-investigator takes on a supermodel's supposed suicide as a straightforward paying case."},
+ {id:'b154',title:"Verity",author:"Colleen Hoover",genres:['Thriller','Romance'],age:'adult',blurb:"A struggling writer hired to finish a bestselling author's series finds an unfinished manuscript that reveals something horrifying about her."},
+ {id:'b155',title:"Beach Read",author:"Emily Henry",genres:['Romance','Comedy'],age:'adult',blurb:"A heartbroken romance novelist and a literary snob renting the cabin next door swap genres for the summer to beat their writer's block."},
+ {id:'b156',title:"The Hating Game",author:"Sally Thorne",genres:['Romance','Comedy'],age:'adult',blurb:"Two rival executives locked in a running office feud discover their mutual hatred has started feeling like something else entirely."},
+ {id:'b157',title:"Outlander",author:"Diana Gabaldon",genres:['Romance','Historical Fiction','Adventure'],age:'adult',blurb:"A World War II nurse touches a standing stone in Scotland and wakes up two hundred years in the past, married to the wrong century."},
+ {id:'b158',title:"Me Before You",author:"Jojo Moyes",genres:['Romance','Literary Fiction'],age:'adult',blurb:"A directionless young woman hired to care for a paralyzed former high-flyer has six months to convince him life is still worth living."},
+ {id:'b159',title:"Red, White & Royal Blue",author:"Casey McQuiston",genres:['Romance','Comedy'],age:'adult',blurb:"The US President's son and a British prince stage a fake friendship after a tabloid scandal, and it stops being fake fast."},
+ {id:'b160',title:"It Ends with Us",author:"Colleen Hoover",genres:['Romance','Literary Fiction'],age:'adult',blurb:"A woman building the life she always wanted has to reckon with a pattern from her childhood repeating in her own marriage."},
+ {id:'b161',title:"Normal People",author:"Sally Rooney",genres:['Romance','Literary Fiction','Coming-of-Age'],age:'adult',blurb:"Two Irish teenagers move in and out of each other's lives through school and university, never quite able to stay away."},
+ {id:'b162',title:"Dracula",author:"Bram Stoker",genres:['Horror','Historical Fiction'],age:'adult',blurb:"A young solicitor's business trip to a Transylvanian castle unleashes an ancient evil onto the streets of Victorian London."},
+ {id:'b163',title:"Frankenstein",author:"Mary Shelley",genres:['Horror','Sci-Fi','Literary Fiction'],age:'adult',blurb:"A scientist obsessed with conquering death creates a living being he immediately abandons, with tragic consequences for them both."},
+ {id:'b164',title:"The Shining",author:"Stephen King",genres:['Horror','Thriller'],age:'adult',blurb:"A family caretaking an isolated mountain hotel for the winter finds its empty halls are anything but empty."},
+ {id:'b165',title:"House of Leaves",author:"Mark Z. Danielewski",genres:['Horror','Literary Fiction'],age:'adult',blurb:"A film about a house that's somehow bigger on the inside spirals into an academic obsession that consumes everyone who studies it."},
+ {id:'b166',title:"Bird Box",author:"Josh Malerman",genres:['Horror','Thriller','Sci-Fi'],age:'adult',blurb:"A mother rows two blindfolded children down a river years after something outside made it deadly to open your eyes."},
+ {id:'b167',title:"The Exorcist",author:"William Peter Blatty",genres:['Horror','Thriller'],age:'adult',blurb:"A mother watches her daughter change into someone, or something, else, and turns to two priests as a last resort."},
+ {id:'b168',title:"The Kite Runner",author:"Khaled Hosseini",genres:['Historical Fiction','Literary Fiction','Coming-of-Age'],age:'adult',blurb:"A man returns to a Taliban-controlled Afghanistan to make amends for a betrayal of his childhood best friend decades earlier."},
+ {id:'b169',title:"A Thousand Splendid Suns",author:"Khaled Hosseini",genres:['Historical Fiction','Literary Fiction'],age:'adult',blurb:"Two Afghan women from very different generations are bound together by the same marriage and the same fight to survive it."},
+ {id:'b170',title:"The Nightingale",author:"Kristin Hannah",genres:['Historical Fiction','War','Literary Fiction'],age:'adult',blurb:"Two French sisters choose very different, equally dangerous paths to resist the German occupation during World War II."},
+ {id:'b171',title:"The Pillars of the Earth",author:"Ken Follett",genres:['Historical Fiction','Adventure'],age:'adult',blurb:"The building of a great cathedral in medieval England becomes the center of a sprawling struggle over power, faith, and survival."},
+ {id:'b172',title:"Wolf Hall",author:"Hilary Mantel",genres:['Historical Fiction','Literary Fiction'],age:'adult',blurb:"A blacksmith's son rises to become Henry VIII's most indispensable advisor, and one of his most dangerous men to cross."},
+ {id:'b173',title:"The Color Purple",author:"Alice Walker",genres:['Historical Fiction','Literary Fiction'],age:'adult',blurb:"Told through letters, a woman in the early-20th-century South slowly finds her own voice after a lifetime of others speaking over her."},
+ {id:'b174',title:"Beloved",author:"Toni Morrison",genres:['Historical Fiction','Literary Fiction','Horror'],age:'adult',blurb:"A formerly enslaved woman's house is haunted by something that seems to know exactly who it's come back for."},
+ {id:'b175',title:"The Great Gatsby",author:"F. Scott Fitzgerald",genres:['Literary Fiction','Romance'],age:'adult',blurb:"A mysterious millionaire throws lavish parties on Long Island, all in hopes of winning back a love from years before."},
+ {id:'b176',title:"To the Lighthouse",author:"Virginia Woolf",genres:['Literary Fiction'],age:'adult',blurb:"A family's summers at a Scottish seaside house, before and after a war, trace how memory reshapes the people we love."},
+ {id:'b177',title:"A Little Life",author:"Hanya Yanagihara",genres:['Literary Fiction'],age:'adult',blurb:"Four college friends' decades-long bond in New York slowly reveals the weight one of them has carried since childhood."},
+ {id:'b178',title:"The Remains of the Day",author:"Kazuo Ishiguro",genres:['Literary Fiction'],age:'adult',blurb:"An aging English butler's road trip becomes a quiet reckoning with a lifetime of duty placed above everything else."},
+ {id:'b179',title:"Never Let Me Go",author:"Kazuo Ishiguro",genres:['Literary Fiction','Sci-Fi'],age:'adult',blurb:"Three friends at an idyllic English boarding school slowly come to understand the very particular purpose of their lives."},
+ {id:'b180',title:"Slaughterhouse-Five",author:"Kurt Vonnegut",genres:['Sci-Fi','War','Literary Fiction'],age:'adult',blurb:"A soldier who survives the firebombing of Dresden becomes unstuck in time, reliving his life in no particular order."},
+ {id:'b181',title:"The Count of Monte Cristo",author:"Alexandre Dumas",genres:['Adventure','Historical Fiction','Crime'],age:'adult',blurb:"A man wrongfully imprisoned for years escapes with a fortune and a meticulous plan to repay everyone who put him there."},
+ {id:'b182',title:"Life of Pi",author:"Yann Martel",genres:['Adventure','Literary Fiction','Magical Realism'],age:'adult',blurb:"A shipwrecked boy shares a lifeboat with a Bengal tiger, and has two very different stories about how he survived it."},
+ {id:'b183',title:"Into the Wild",author:"Jon Krakauer",genres:['Adventure','Biography'],age:'adult',blurb:"A young man gives away his savings and walks into the Alaskan wilderness alone, and this traces how, and why, he never walked out."},
+ {id:'b184',title:"The Old Man and the Sea",author:"Ernest Hemingway",genres:['Adventure','Literary Fiction'],age:'adult',blurb:"An aging fisherman's long, lonely battle with the biggest catch of his life plays out far past the point of sense."},
+ {id:'b185',title:"Good Omens",author:"Terry Pratchett & Neil Gaiman",genres:['Comedy','Fantasy'],age:'adult',blurb:"An angel and a demon who've both grown fond of Earth team up to stop the apocalypse neither of them actually wants."},
+ {id:'b186',title:"Bridget Jones's Diary",author:"Helen Fielding",genres:['Comedy','Romance'],age:'adult',blurb:"A thirty-something Londoner's year of diet resolutions, bad boyfriends, and one deeply awkward office party, told entirely in diary form."},
+ {id:'b187',title:"A Confederacy of Dunces",author:"John Kennedy Toole",genres:['Comedy','Literary Fiction'],age:'adult',blurb:"A brilliant, insufferable slob in New Orleans is forced to get a job, with catastrophic results for everyone around him."},
+ {id:'b188',title:"Catch-22",author:"Joseph Heller",genres:['Comedy','War','Literary Fiction'],age:'adult',blurb:"A World War II bombardier tries every possible loophole to get out of flying more missions, and finds the rules were built to trap him."},
+ {id:'b189',title:"Wild",author:"Cheryl Strayed",genres:['Memoir','Adventure'],age:'adult',blurb:"A woman with no hiking experience sets off alone on a thousand-mile trail to walk her way back from grief."},
+ {id:'b190',title:"The Glass Castle",author:"Jeannette Walls",genres:['Memoir'],age:'adult',blurb:"A journalist looks back on a chaotic, nomadic childhood with parents who were brilliant, loving, and utterly unreliable."},
+ {id:'b191',title:"Night",author:"Elie Wiesel",genres:['Memoir','War','Historical Fiction'],age:'adult',blurb:"A teenager's account of surviving the concentration camps, and of watching faith and family tested past their limits."},
+ {id:'b192',title:"When Breath Becomes Air",author:"Paul Kalanithi",genres:['Memoir'],age:'adult',blurb:"A neurosurgeon diagnosed with terminal cancer writes his way through what makes a life meaningful when time runs short."},
+ {id:'b193',title:"Just Kids",author:"Patti Smith",genres:['Memoir'],age:'adult',blurb:"A musician recalls her early, penniless years in New York alongside the artist who became her closest friend and collaborator."},
+ {id:'b194',title:"Milk and Honey",author:"Rupi Kaur",genres:['Poetry','Romance'],age:'adult',blurb:"A collection of short, spare poems moving through hurting, loving, breaking, and healing in four clear chapters."},
+ {id:'b195',title:"The Sun and Her Flowers",author:"Rupi Kaur",genres:['Poetry'],age:'adult',blurb:"A follow-up collection tracing wilting, falling, rooting, rising, and blooming through illustrated, minimalist verse."},
+ {id:'b196',title:"Ariel",author:"Sylvia Plath",genres:['Poetry'],age:'adult',blurb:"A posthumously arranged collection of ferociously honest poems written in the last, most intense year of the poet's life."},
+ {id:'b197',title:"Leaves of Grass",author:"Walt Whitman",genres:['Poetry'],age:'adult',blurb:"A sprawling, ever-expanding collection celebrating the body, democracy, and the sheer fact of being alive in America."},
+ {id:'b198',title:"The Firm",author:"John Grisham",genres:['Courtroom Drama','Thriller','Crime'],age:'adult',blurb:"A young lawyer lands his dream job at a prestigious firm, then realizes every associate before him has ended up dead."},
+ {id:'b199',title:"Anatomy of a Murder",author:"Robert Traver",genres:['Courtroom Drama','Mystery'],age:'adult',blurb:"A small-town lawyer defends a soldier accused of murder in a case that hinges entirely on a very unusual legal defense."},
+ {id:'b200',title:"Brave New World",author:"Aldous Huxley",genres:['Dystopian','Sci-Fi','Literary Fiction'],age:'adult',blurb:"In a future engineered for constant comfort and pleasure, one man's arrival forces the whole system to justify itself."},
+ {id:'b201',title:"The Road",author:"Cormac McCarthy",genres:['Dystopian','Literary Fiction','Adventure'],age:'adult',blurb:"A father and son push a cart down a burned-out highway toward the coast, holding onto each other and very little else."},
+ {id:'b202',title:"No Country for Old Men",author:"Cormac McCarthy",genres:['Crime','Thriller','Western'],age:'adult',blurb:"A hunter who stumbles onto a drug deal gone wrong and its cash keeps one step ahead of a killer who never quite stops."},
+ {id:'b203',title:"Mystic River",author:"Dennis Lehane",genres:['Crime','Mystery','Literary Fiction'],age:'adult',blurb:"Three childhood friends reunite as adults when one of their daughters is murdered, and old wounds resurface with the investigation."},
+ {id:'b204',title:"Tinker Tailor Soldier Spy",author:"John le Carré",genres:['Espionage','Thriller','Mystery'],age:'adult',blurb:"A retired intelligence officer is quietly brought back to root out a Soviet mole buried at the very top of British intelligence."},
+ {id:'b205',title:"The Bourne Identity",author:"Robert Ludlum",genres:['Espionage','Thriller','Adventure'],age:'adult',blurb:"A man pulled from the sea with no memory and remarkable combat instincts has to figure out who he is before his old life catches up."},
+ {id:'b206',title:"Born on the Fourth of July",author:"Ron Kovic",genres:['War','Memoir'],age:'adult',blurb:"A paralyzed Vietnam veteran's account of coming home to a country, and a body, he no longer recognizes."},
+ {id:'b207',title:"Unbroken",author:"Laura Hillenbrand",genres:['War','Biography','Adventure'],age:'adult',blurb:"An Olympic runner turned WWII airman survives a plane crash, weeks adrift at sea, and years in brutal prison camps."},
+ {id:'b208',title:"Blood Meridian",author:"Cormac McCarthy",genres:['Western','Historical Fiction','Literary Fiction'],age:'adult',blurb:"A teenage drifter falls in with a scalp-hunting gang along the U.S.-Mexico border in a stark, unflinching vision of the Old West."},
+ {id:'b209',title:"Eleanor Oliphant Is Completely Fine",author:"Gail Honeyman",genres:['Literary Fiction','Coming-of-Age','Comedy'],age:'adult',blurb:"A rigidly routine-bound woman's carefully controlled life starts cracking open after one small act of kindness from a stranger."},
+ {id:'b210',title:"The House of the Spirits",author:"Isabel Allende",genres:['Magical Realism','Historical Fiction','Literary Fiction'],age:'adult',blurb:"Four generations of one family, some of them clairvoyant, live through love, revolution, and haunting in an unnamed Latin American country."},
+ {id:'b211',title:"Water for Elephants",author:"Sara Gruen",genres:['Historical Fiction','Romance','Adventure'],age:'adult',blurb:"A veterinary student who jumps a train during the Depression ends up working for a traveling circus, and falling for its star performer."},
+ {id:'b212',title:"The Devil in the White City",author:"Erik Larson",genres:['True Crime','Historical Fiction','Biography'],age:'adult',blurb:"The building of the 1893 Chicago World's Fair unfolds alongside the true story of a serial killer using it to lure victims."},
+ {id:'b213',title:"Killers of the Flower Moon",author:"David Grann",genres:['True Crime','Historical Fiction'],age:'adult',blurb:"A string of murders targeting the oil-rich Osage Nation in the 1920s leads to one of the FBI's first major homicide investigations."},
+ {id:'b214',title:"Team of Rivals",author:"Doris Kearns Goodwin",genres:['Biography','Historical Fiction'],age:'adult',blurb:"Abraham Lincoln builds his cabinet out of the very rivals who ran against him, and somehow makes it work through a civil war."},
+ {id:'b215',title:"The 7 Habits of Highly Effective People",author:"Stephen R. Covey",genres:['Self-Help'],age:'adult',blurb:"A framework for personal and professional effectiveness built around habits of character rather than quick-fix tactics."},
+ {id:'b216',title:"Man's Search for Meaning",author:"Viktor Frankl",genres:['Self-Help','Memoir','War'],age:'adult',blurb:"A psychiatrist's account of surviving Nazi concentration camps becomes the basis for a theory of finding purpose in suffering."},
+ {id:'b217',title:"Daring Greatly",author:"Brené Brown",genres:['Self-Help'],age:'adult',blurb:"A researcher argues that vulnerability, not armor, is the real foundation of courage, connection, and creativity."},
+ {id:'b218',title:"Dubliners",author:"James Joyce",genres:['Short Stories','Literary Fiction'],age:'adult',blurb:"A collection of stories tracing ordinary lives in early-20th-century Dublin, each circling a small, quiet moment of realization."},
+ {id:'b219',title:"Cathedral",author:"Raymond Carver",genres:['Short Stories','Literary Fiction'],age:'adult',blurb:"A collection of spare, understated stories about working-class Americans and the small moments that quietly redefine them."},
+ {id:'b220',title:"Percy Jackson: The Sea of Monsters",author:"Rick Riordan",genres:['Fantasy','Adventure'],age:'young',blurb:"A demigod sets sail into the Sea of Monsters to find a cure for his poisoned camp and rescue a friend along the way."},
+ {id:'b221',title:"Charlie and the Chocolate Factory",author:"Roald Dahl",genres:['Fantasy','Comedy'],age:'young',blurb:"A poor boy wins a golden ticket into the strangest, most magical candy factory in the world, run by its stranger owner."},
+ {id:'b222',title:"The Secret Garden",author:"Frances Hodgson Burnett",genres:['Coming-of-Age','Literary Fiction'],age:'young',blurb:"An orphaned girl sent to a gloomy English manor discovers a locked garden that slowly brings the whole house back to life."},
+ {id:'b223',title:"Alice's Adventures in Wonderland",author:"Lewis Carroll",genres:['Fantasy','Comedy'],age:'young',blurb:"A girl follows a waistcoated rabbit down a hole into a topsy-turvy world of riddles, tea parties, and a furious queen."},
+ {id:'b224',title:"The Miraculous Journey of Edward Tulane",author:"Kate DiCamillo",genres:['Literary Fiction','Fantasy'],age:'young',blurb:"A vain china rabbit is lost, found, and lost again on a journey that slowly teaches him how to love someone back."},
+ {id:'b225',title:"Inkheart",author:"Cornelia Funke",genres:['Fantasy','Adventure'],age:'young',blurb:"A girl learns her father can read characters out of books and into the real world, whether or not they should be there."},
+ {id:'b226',title:"Coraline",author:"Neil Gaiman",genres:['Horror','Fantasy'],age:'young',blurb:"A girl finds a door to a home just like her own, run by an Other Mother who wants her to stay forever, with buttons for eyes."},
+ {id:'b227',title:"The Graveyard Book",author:"Neil Gaiman",genres:['Fantasy','Horror','Adventure'],age:'young',blurb:"A toddler who escapes a murderer is raised by the ghosts of a graveyard, and has to face the killer again one day."},
+ {id:'b228',title:"The Watsons Go to Birmingham—1963",author:"Christopher Paul Curtis",genres:['Historical Fiction','Comedy','Coming-of-Age'],age:'young',blurb:"A Michigan family's road trip to visit grandma in Alabama lands them in the middle of a pivotal, painful moment in history."},
+ {id:'b229',title:"Bud, Not Buddy",author:"Christopher Paul Curtis",genres:['Historical Fiction','Adventure'],age:'young',blurb:"A ten-year-old orphan during the Great Depression sets off to find the man he's convinced is his father."},
+ {id:'b230',title:"Esperanza Rising",author:"Pam Muñoz Ryan",genres:['Historical Fiction','Coming-of-Age'],age:'young',blurb:"A wealthy Mexican girl loses everything and has to remake her life as a farm laborer in Depression-era California."},
+ {id:'b231',title:"Walk Two Moons",author:"Sharon Creech",genres:['Coming-of-Age','Mystery'],age:'young',blurb:"A girl tells a road-trip story within a story as she retraces her mother's last journey and what really happened to her."},
+ {id:'b232',title:"Freak the Mighty",author:"Rodman Philbrick",genres:['Literary Fiction','Adventure','Coming-of-Age'],age:'young',blurb:"A huge, slow-reading boy and his tiny, brilliant new neighbor become a single unstoppable team, until one of them can't be."},
+ {id:'b233',title:"Out of My Mind",author:"Sharon M. Draper",genres:['Literary Fiction','Coming-of-Age'],age:'young',blurb:"A nonverbal girl with a photographic memory finally gets a device to speak, and a chance to be truly known for the first time."},
+ {id:'b234',title:"Ella Enchanted",author:"Gail Carson Levine",genres:['Fantasy','Romance','Comedy'],age:'young',blurb:"Cursed at birth to obey any direct order, a girl sets out to break the spell before it costs her everything, including love."},
+ {id:'b235',title:"The Indian in the Cupboard",author:"Lynne Reid Banks",genres:['Fantasy','Adventure'],age:'young',blurb:"A boy discovers an old cupboard that brings his toy figures to life, with far more responsibility than he expected."},
+ {id:'b236',title:"Mrs. Frisby and the Rats of NIMH",author:"Robert C. O'Brien",genres:['Sci-Fi','Adventure'],age:'young',blurb:"A widowed mouse seeks help from a colony of genetically enhanced rats to save her family's home from the farmer's plow."},
+ {id:'b237',title:"The Book of Three",author:"Lloyd Alexander",genres:['Fantasy','Adventure'],age:'young',blurb:"An assistant pig-keeper is swept into a quest to stop an undead lord, alongside a headstrong princess and a very sorry excuse for a hero."},
+ {id:'b238',title:"Half Magic",author:"Edward Eager",genres:['Fantasy','Comedy'],age:'young',blurb:"Four siblings find a coin that grants exactly half of any wish, with consequences that are only ever half as expected."},
+ {id:'b239',title:"The Trumpet of the Swan",author:"E.B. White",genres:['Adventure','Comedy'],age:'young',blurb:"A trumpeter swan born without a voice learns to play a real trumpet to finally make himself heard, and win over a mate."},
+ {id:'b240',title:"Stuart Little",author:"E.B. White",genres:['Adventure','Comedy'],age:'young',blurb:"A mouse-sized member of a human family sets off on a very small-scale, very determined journey to find his missing friend."},
+ {id:'b241',title:"City of Ember",author:"Jeanne DuPrau",genres:['Sci-Fi','Dystopian','Adventure'],age:'young',blurb:"Two kids in an underground city whose lights are failing race to decode instructions that might lead the way back to the surface."},
+ {id:'b242',title:"The Call of the Wild",author:"Jack London",genres:['Adventure','Literary Fiction'],age:'young',blurb:"A domesticated dog stolen and sold into the brutal world of Yukon sled-teams slowly reawakens the wild buried inside him."},
+ {id:'b243',title:"White Fang",author:"Jack London",genres:['Adventure','Literary Fiction'],age:'young',blurb:"A wolf-dog raised in the harsh wild is slowly, painfully tamed by one man's patience in the frozen Yukon."},
+ {id:'b244',title:"Around the World in Eighty Days",author:"Jules Verne",genres:['Adventure','Comedy'],age:'young',blurb:"An exacting English gentleman bets his entire fortune that he can circle the globe in just eighty days."},
+ {id:'b245',title:"Twenty Thousand Leagues Under the Sea",author:"Jules Verne",genres:['Adventure','Sci-Fi'],age:'young',blurb:"A scientist is taken captive aboard a fantastical submarine and its mysterious captain's endless war against the surface world."},
+ {id:'b246',title:"Journey to the Center of the Earth",author:"Jules Verne",genres:['Adventure','Sci-Fi'],age:'young',blurb:"A professor, his nephew, and their guide descend through an Icelandic volcano into a lost world beneath the earth's crust."},
+ {id:'b247',title:"The Golden Compass",author:"Philip Pullman",genres:['Fantasy','Adventure'],age:'teen',blurb:"A girl whose soul lives outside her body as a shape-shifting companion sets out to rescue children who are vanishing without a trace."},
+ {id:'b248',title:"Stargirl",author:"Jerry Spinelli",genres:['Coming-of-Age','Literary Fiction','Romance'],age:'teen',blurb:"A wildly unconventional new student upends her rigidly conformist high school, and the boy who falls for her has to choose a side."},
+ {id:'b249',title:"Uglies",author:"Scott Westerfeld",genres:['Dystopian','Sci-Fi','Adventure'],age:'teen',blurb:"In a world where everyone gets a mandatory surgery to become beautiful at sixteen, a girl starts to wonder what else the surgery changes."},
+ {id:'b250',title:"The Darkest Minds",author:"Alexandra Bracken",genres:['Dystopian','Sci-Fi','Adventure'],age:'teen',blurb:"A girl who survives a mysterious disease with dangerous new abilities escapes a government camp built to contain kids just like her."},
+ {id:'b251',title:"Delirium",author:"Lauren Oliver",genres:['Dystopian','Romance'],age:'teen',blurb:"In a society that treats love as a curable disease, a girl falls for a boy just weeks before her own mandatory cure."},
+ {id:'b252',title:"Matched",author:"Ally Condie",genres:['Dystopian','Romance','Sci-Fi'],age:'teen',blurb:"A girl whose future spouse is chosen by an all-knowing Society starts to question the match after glimpsing a second face on her screen."},
+ {id:'b253',title:"Vampire Academy",author:"Richelle Mead",genres:['Fantasy','Romance','Adventure'],age:'teen',blurb:"A half-vampire guardian-in-training and her best friend, a mortal princess in hiding, are pulled back to the academy that expelled them."},
+ {id:'b254',title:"Twilight",author:"Stephenie Meyer",genres:['Romance','Fantasy','Horror'],age:'teen',blurb:"A teenager who moves to a rainy small town falls for a classmate hiding a very old, very dangerous secret."},
+ {id:'b255',title:"Jellicoe Road",author:"Melina Marchetta",genres:['Mystery','Coming-of-Age','Romance'],age:'teen',blurb:"A boarding school student's territory war with locals slowly uncovers a tragedy from her town's past that touches her more than she knows."},
+ {id:'b256',title:"Anna and the French Kiss",author:"Stephanie Perkins",genres:['Romance','Comedy'],age:'teen',blurb:"An American girl sent to boarding school in Paris tries to resist falling for the charming boy who already has a girlfriend."},
+ {id:'b257',title:"To All the Boys I've Loved Before",author:"Jenny Han",genres:['Romance','Comedy'],age:'teen',blurb:"A girl's secret stash of never-sent love letters gets mailed out by accident, forcing five old crushes back into her life at once."},
+ {id:'b258',title:"The Astonishing Color of After",author:"Emily X.R. Pan",genres:['Literary Fiction','Magical Realism','Coming-of-Age'],age:'teen',blurb:"After her mother's death, a girl becomes convinced she's turned into a bird, and follows that conviction all the way to Taiwan."},
+ {id:'b259',title:"I'll Give You the Sun",author:"Jandy Nelson",genres:['Literary Fiction','Romance','Coming-of-Age'],age:'teen',blurb:"Twins once inseparable stop speaking after a shared tragedy, each holding half the story of what really happened."},
+ {id:'b260',title:"On the Come Up",author:"Angie Thomas",genres:['Literary Fiction','Coming-of-Age'],age:'teen',blurb:"An aspiring teenage rapper's viral song gets her labeled a menace, and she has to decide what her voice is really for."},
+ {id:'b261',title:"Dear Martin",author:"Nic Stone",genres:['Literary Fiction','Coming-of-Age'],age:'teen',blurb:"After a traumatic encounter with police, a top student starts writing letters to Martin Luther King Jr. to make sense of his world."},
+ {id:'b262',title:"Monster",author:"Walter Dean Myers",genres:['Courtroom Drama','Literary Fiction','Coming-of-Age'],age:'teen',blurb:"A teenager on trial for felony murder narrates his own case like a movie script, trying to hold onto who he is before the verdict."},
+ {id:'b263',title:"Scarlet",author:"Marissa Meyer",genres:['Sci-Fi','Fantasy','Romance'],age:'teen',blurb:"A farm girl searching for her missing grandmother teams up with a street fighter and a cyborg mechanic on the run."},
+ {id:'b264',title:"Crooked Kingdom",author:"Leigh Bardugo",genres:['Fantasy','Adventure','Thriller'],age:'teen',blurb:"Betrayed and hunted after their last job, a crew of outcasts plans one more impossible heist to set things right."},
+ {id:'b265',title:"Furyborn",author:"Claire Legrand",genres:['Fantasy','Adventure','Romance'],age:'teen',blurb:"Two women a thousand years apart, both prophesied to be either savior or destroyer, race toward the same fate from opposite ends of history."},
+ {id:'b266',title:"Wilder Girls",author:"Rory Power",genres:['Horror','Sci-Fi','Dystopian'],age:'teen',blurb:"Quarantined on an island after a strange disease starts transforming its students, three girls try to survive what the school won't explain."},
+ {id:'b267',title:"Beautiful Creatures",author:"Kami Garcia & Margaret Stohl",genres:['Fantasy','Romance'],age:'teen',blurb:"A boy in a sleepy Southern town falls for the mysterious new girl whose family's supernatural curse is about to claim her."},
+ {id:'b268',title:"The Raven Boys",author:"Maggie Stiefvater",genres:['Fantasy','Mystery','Romance'],age:'teen',blurb:"A girl who can't have her own visions but can hear other people's falls in with a group of prep school boys hunting a sleeping Welsh king."},
+ {id:'b269',title:"Serpent & Dove",author:"Shelby Mahurin",genres:['Fantasy','Romance'],age:'teen',blurb:"A witch on the run and the witch-hunter forced to marry her have to survive each other before either can survive the church."},
+ {id:'b270',title:"Caraval",author:"Stephanie Garber",genres:['Fantasy','Adventure','Romance'],age:'teen',blurb:"Two sisters escape to a legendary, dangerous game of magic and illusion where nothing that happens can entirely be trusted."},
+ {id:'b271',title:"The Sky Is Everywhere",author:"Jandy Nelson",genres:['Literary Fiction','Romance','Coming-of-Age'],age:'teen',blurb:"Grieving her sister's sudden death, a girl finds herself torn between her sister's boyfriend and a magnetic new arrival."},
+ {id:'b272',title:"Winger",author:"Andrew Smith",genres:['Comedy','Coming-of-Age','Literary Fiction'],age:'teen',blurb:"A boarding school junior navigates rugby, an embarrassing dorm assignment, and being hopelessly in love with his best friend."},
+ {id:'b273',title:"Fangirl",author:"Rainbow Rowell",genres:['Romance','Comedy','Coming-of-Age'],age:'teen',blurb:"A fanfiction-writing twin heading off to college has to figure out who she is without her sister for the first time in her life."},
+ {id:'b274',title:"Carry On",author:"Rainbow Rowell",genres:['Fantasy','Romance','Comedy'],age:'teen',blurb:"A magical school's Chosen One and his roommate, who happens to be dating his ex and hunting vampires, team up against a shapeshifting menace."},
+ {id:'b275',title:"Nyxia",author:"Scott Reintgen",genres:['Sci-Fi','Adventure','Thriller'],age:'teen',blurb:"Teenagers recruited by a powerful corporation compete aboard a spaceship for a shot at mining a rare, dangerous alien material."},
+ {id:'b276',title:"Truthwitch",author:"Susan Dennard",genres:['Fantasy','Adventure'],age:'teen',blurb:"Two witch best friends with forbidden magical bonds go on the run from empires that want to use their powers as weapons."},
+ {id:'b277',title:"The Cruel Prince",author:"Holly Black",genres:['Fantasy','Romance','Adventure'],age:'teen',blurb:"A mortal girl raised in the treacherous High Court of Faerie schemes her way toward power in a world that was never meant to let her win."},
+ {id:'b278',title:"Girls of Paper and Fire",author:"Natasha Ngan",genres:['Fantasy','Romance'],age:'teen',blurb:"A girl forced into the king's court as one of his Paper Girls finds an unexpected ally, and forbidden feelings, among the other girls."},
+ {id:'b279',title:"The Wrath and the Dawn",author:"Renée Ahdieh",genres:['Fantasy','Romance'],age:'teen',blurb:"A girl volunteers to marry a king who kills every bride by dawn, determined to end his reign of terror from the inside."},
+ {id:'b280',title:"An Enchantment of Ravens",author:"Margaret Rogerson",genres:['Fantasy','Romance'],age:'teen',blurb:"A mortal painter of enchanted portraits accidentally falls for a fair one prince, a crime punishable by exile from her own craft."},
+ {id:'b281',title:"The Curious Incident of the Dog in the Night-Time",author:"Mark Haddon",genres:['Coming-of-Age','Mystery','Literary Fiction'],age:'teen',blurb:"A boy investigating who killed a neighbor's dog uncovers a much bigger mystery about his own family along the way."},
+ {id:'b282',title:"A Walk to Remember",author:"Nicholas Sparks",genres:['Romance','Coming-of-Age'],age:'teen',blurb:"A rebellious senior falls for the preacher's quiet, devout daughter, and finds she's hiding something that will change everything."},
+ {id:'b283',title:"The Blade Itself",author:"Joe Abercrombie",genres:['Fantasy','Adventure'],age:'adult',blurb:"A crippled torturer, a vain swordsman, and a savage barbarian are pulled into the schemes of a wizard who's been playing a much longer game."},
+ {id:'b284',title:"Assassin's Apprentice",author:"Robin Hobb",genres:['Fantasy','Adventure'],age:'adult',blurb:"A king's illegitimate son is raised in secret and trained as a royal assassin, a skill that makes him useful and expendable in equal measure."},
+ {id:'b285',title:"The Eye of the World",author:"Robert Jordan",genres:['Fantasy','Adventure'],age:'adult',blurb:"An attack on a quiet village sends a young farmhand and his friends fleeing toward a destiny none of them asked for."},
+ {id:'b286',title:"Gardens of the Moon",author:"Steven Erikson",genres:['Fantasy','Adventure','War'],age:'adult',blurb:"A crumbling empire's soldiers, mages, and assassins are drawn into a siege that becomes a battle among gods themselves."},
+ {id:'b287',title:"The Fifth Season",author:"N.K. Jemisin",genres:['Fantasy','Sci-Fi'],age:'adult',blurb:"On a world wracked by catastrophic seismic ages, three women with the power to control the earth itself converge toward the same apocalypse."},
+ {id:'b288',title:"Piranesi",author:"Susanna Clarke",genres:['Fantasy','Literary Fiction','Mystery'],age:'adult',blurb:"A man living alone in an endless house of statues and tides starts finding messages suggesting he isn't remembering his own story right."},
+ {id:'b289',title:"The Golem and the Jinni",author:"Helene Wecker",genres:['Fantasy','Historical Fiction','Magical Realism'],age:'adult',blurb:"A golem and a jinni, both newly arrived and utterly out of place, form an unlikely friendship on the streets of 1899 New York."},
+ {id:'b290',title:"Spinning Silver",author:"Naomi Novik",genres:['Fantasy','Romance','Adventure'],age:'adult',blurb:"A moneylender's daughter boasts she can turn silver into gold, and finds herself trapped between a fairy king who takes her literally."},
+ {id:'b291',title:"A Discovery of Witches",author:"Deborah Harkness",genres:['Fantasy','Romance','Historical Fiction'],age:'adult',blurb:"A witch who has spent her life denying her power accidentally summons a bewitched manuscript that every supernatural creature suddenly wants."},
+ {id:'b292',title:"The Ocean at the End of the Lane",author:"Neil Gaiman",genres:['Fantasy','Literary Fiction','Horror'],age:'adult',blurb:"A man returning home for a funeral remembers a childhood summer when something ancient and hungry followed him back from a neighbor's pond."},
+ {id:'b293',title:"Stardust",author:"Neil Gaiman",genres:['Fantasy','Romance','Adventure'],age:'adult',blurb:"A young man crosses into a land of faerie to retrieve a fallen star for the girl he loves, only to find the star is very much alive."},
+ {id:'b294',title:"The Magicians",author:"Lev Grossman",genres:['Fantasy','Coming-of-Age','Literary Fiction'],age:'adult',blurb:"A disaffected teenager gets into a secret college of magic and discovers competence with spells doesn't fix what's actually wrong with him."},
+ {id:'b295',title:"Legends & Lattes",author:"Travis Baldree",genres:['Fantasy','Comedy','Romance'],age:'adult',blurb:"A retired orc mercenary hangs up her sword to open a coffee shop in a town that has never heard of coffee."},
+ {id:'b296',title:"The House in the Cerulean Sea",author:"TJ Klune",genres:['Fantasy','Romance','Comedy'],age:'adult',blurb:"A by-the-book caseworker is sent to inspect a magical orphanage full of dangerous children, and finds himself falling for the whole household."},
+ {id:'b297',title:"Children of Time",author:"Adrian Tchaikovsky",genres:['Sci-Fi','Adventure'],age:'adult',blurb:"The last remnants of humanity approach a terraformed planet, unaware it's already been claimed by a civilization of uplifted spiders."},
+ {id:'b298',title:"Ancillary Justice",author:"Ann Leckie",genres:['Sci-Fi','Adventure'],age:'adult',blurb:"The last fragment of consciousness from a destroyed warship's AI sets out for revenge against the empire that betrayed it."},
+ {id:'b299',title:"Leviathan Wakes",author:"James S.A. Corey",genres:['Sci-Fi','Thriller','Adventure'],age:'adult',blurb:"A detective and a ship's crew stumble onto a conspiracy that could ignite all-out war across the solar system."},
+ {id:'b300',title:"Old Man's War",author:"John Scalzi",genres:['Sci-Fi','Adventure','Comedy'],age:'adult',blurb:"Seventy-five-year-olds are recruited into an interstellar army and given young, engineered bodies, in exchange for fighting a war no one explains."},
+ {id:'b301',title:"Red Rising",author:"Pierce Brown",genres:['Sci-Fi','Adventure','Thriller'],age:'adult',blurb:"A miner from the lowest caste of a colonized Mars infiltrates the ruling class to bring down the system from the inside."},
+ {id:'b302',title:"All Systems Red",author:"Martha Wells",genres:['Sci-Fi','Adventure','Comedy'],age:'adult',blurb:"A security android that secretly hacked its own governor module just wants to watch its shows in peace, if the humans it's guarding would stop dying."},
+ {id:'b303',title:"A Memory Called Empire",author:"Arkady Martine",genres:['Sci-Fi','Mystery','Espionage'],age:'adult',blurb:"A new ambassador to a sprawling empire has to solve her predecessor's murder while trying not to fall in love with the empire that will consume her home."},
+ {id:'b304',title:"The Long Way to a Small, Angry Planet",author:"Becky Chambers",genres:['Sci-Fi','Adventure','Comedy'],age:'adult',blurb:"A patchwork crew aboard a wormhole-punching ship takes on a long, dangerous job that becomes less about the destination than each other."},
+ {id:'b305',title:"Solaris",author:"Stanislaw Lem",genres:['Sci-Fi','Literary Fiction'],age:'adult',blurb:"A psychologist sent to a research station orbiting a sentient ocean planet finds it's begun reading, and recreating, his own memories."},
+ {id:'b306',title:"Parable of the Sower",author:"Octavia Butler",genres:['Sci-Fi','Dystopian'],age:'adult',blurb:"A teenager with the ability to feel others' pain leads a small band of survivors across a collapsing California, building a new belief system as she goes."},
+ {id:'b307',title:"Kindred",author:"Octavia Butler",genres:['Sci-Fi','Historical Fiction'],age:'adult',blurb:"A Black woman in 1970s California is repeatedly pulled back in time to a antebellum plantation to save the life of a white ancestor."},
+ {id:'b308',title:"The Time Traveler's Wife",author:"Audrey Niffenegger",genres:['Sci-Fi','Romance','Literary Fiction'],age:'adult',blurb:"A man with a genetic disorder that flings him uncontrollably through time tries to build a marriage around moments he can't schedule."},
+ {id:'b309',title:"Annihilation",author:"Jeff VanderMeer",genres:['Sci-Fi','Horror','Thriller'],age:'adult',blurb:"A team of scientists enters a quarantined coastal zone where nature itself seems to be rewriting the rules, and every prior expedition ended badly."},
+ {id:'b310',title:"Vicious",author:"V.E. Schwab",genres:['Sci-Fi','Thriller'],age:'adult',blurb:"Two former college roommates who gained superhuman abilities through a reckless experiment become each other's greatest enemy."},
+ {id:'b311',title:"The Thirteenth Tale",author:"Diane Setterfield",genres:['Mystery','Literary Fiction','Horror'],age:'adult',blurb:"A reclusive, dying author finally agrees to tell her true life story to a biographer, one carefully guarded secret at a time."},
+ {id:'b312',title:"The Woman in the Window",author:"A.J. Finn",genres:['Thriller','Mystery'],age:'adult',blurb:"An agoraphobic woman who spends her days watching the neighbors believes she's witnessed a crime nobody else will believe happened."},
+ {id:'b313',title:"The Guest List",author:"Lucy Foley",genres:['Mystery','Thriller'],age:'adult',blurb:"A glamorous wedding on a remote island ends with a body, and every guest turns out to have a reason to want someone dead."},
+ {id:'b314',title:"The Wife Between Us",author:"Greer Hendricks & Sarah Pekkanen",genres:['Thriller','Mystery'],age:'adult',blurb:"An ex-wife's obsessive watch over her former husband's new fiancée reveals nothing is quite what it first appears to be."},
+ {id:'b315',title:"Behind Closed Doors",author:"B.A. Paris",genres:['Thriller','Crime'],age:'adult',blurb:"A couple who seem perfect to everyone outside their marriage are hiding something far darker behind their pristine front door."},
+ {id:'b316',title:"The Lincoln Lawyer",author:"Michael Connelly",genres:['Courtroom Drama','Crime','Thriller'],age:'adult',blurb:"A defense attorney who runs his practice from the backseat of a car takes on a client who might be his most dangerous yet."},
+ {id:'b317',title:"The Poet",author:"Michael Connelly",genres:['Thriller','Crime','Mystery'],age:'adult',blurb:"A crime reporter investigating his detective brother's apparent suicide finds a chilling pattern linking it to other officer deaths."},
+ {id:'b318',title:"The Bone Collector",author:"Jeffery Deaver",genres:['Thriller','Crime','Mystery'],age:'adult',blurb:"A quadriplegic former forensics expert teams up with a rookie cop to track a killer who leaves clues meant only for him."},
+ {id:'b319',title:"Along Came a Spider",author:"James Patterson",genres:['Thriller','Crime','Mystery'],age:'adult',blurb:"A detective and psychologist takes on the kidnapping of two children by a meticulous killer obsessed with a very old crime."},
+ {id:'b320',title:"The Silence of the Lambs",author:"Thomas Harris",genres:['Horror','Thriller','Crime'],age:'adult',blurb:"A young FBI trainee consults an imprisoned, brilliant cannibal to catch a serial killer skinning his victims."},
+ {id:'b321',title:"Red Dragon",author:"Thomas Harris",genres:['Horror','Thriller','Crime'],age:'adult',blurb:"A retired profiler is pulled back in to hunt a family-murdering serial killer, with help from the same imprisoned psychiatrist who nearly broke him."},
+ {id:'b322',title:"The Kind Worth Killing",author:"Peter Swanson",genres:['Thriller','Crime'],age:'adult',blurb:"A stranger at an airport bar suggests killing the wife who's cheating on him, and the conversation turns out to be entirely serious."},
+ {id:'b323',title:"Before I Go to Sleep",author:"S.J. Watson",genres:['Thriller','Mystery'],age:'adult',blurb:"A woman who loses her memory every time she sleeps has to reconstruct her own identity from scratch each morning, trusting no one fully."},
+ {id:'b324',title:"The Chain",author:"Adrian McKinty",genres:['Thriller','Crime'],age:'adult',blurb:"A mother whose daughter is kidnapped is told the only way to get her back is to kidnap someone else's child in turn."},
+ {id:'b325',title:"Persuasion",author:"Jane Austen",genres:['Romance','Literary Fiction'],age:'adult',blurb:"A woman who once refused a proposal for practical reasons gets a second chance at the same man years later, older and wiser."},
+ {id:'b326',title:"Sense and Sensibility",author:"Jane Austen",genres:['Romance','Comedy','Literary Fiction'],age:'adult',blurb:"Two sisters, one guided by reason and one by feeling, navigate love and financial ruin after their father's death leaves them nearly penniless."},
+ {id:'b327',title:"Jane Eyre",author:"Charlotte Brontë",genres:['Romance','Literary Fiction','Coming-of-Age'],age:'adult',blurb:"An orphaned governess falls for her brooding employer, whose grand house is hiding a secret that could end everything between them."},
+ {id:'b328',title:"Wuthering Heights",author:"Emily Brontë",genres:['Romance','Literary Fiction','Horror'],age:'adult',blurb:"A consuming, destructive love between two moorland neighbors echoes across generations of the families it ruins."},
+ {id:'b329',title:"The Notebook",author:"Nicholas Sparks",genres:['Romance','Literary Fiction'],age:'adult',blurb:"An elderly man reads the story of a young couple's love, torn apart by class and war, to a woman who no longer remembers it was their own."},
+ {id:'b330',title:"People We Meet on Vacation",author:"Emily Henry",genres:['Romance','Comedy'],age:'adult',blurb:"Two best friends who take one trip together every year stopped speaking after their last one, and one final trip might explain why."},
+ {id:'b331',title:"Book Lovers",author:"Emily Henry",genres:['Romance','Comedy'],age:'adult',blurb:"A cutthroat literary agent keeps running into the same grumpy editor in a small town that seems built for somebody else's romance novel."},
+ {id:'b332',title:"The Kiss Quotient",author:"Helen Hoang",genres:['Romance','Comedy'],age:'adult',blurb:"A data analyst who struggles with romantic relationships hires an escort to teach her intimacy, and neither of them sticks to the plan."},
+ {id:'b333',title:"Attachments",author:"Rainbow Rowell",genres:['Romance','Comedy'],age:'adult',blurb:"An IT worker hired to monitor employee emails falls for a woman through her messages long before he ever works up the nerve to meet her."},
+ {id:'b334',title:"The Rosie Project",author:"Graeme Simsion",genres:['Romance','Comedy'],age:'adult',blurb:"A genetics professor with a rigid, scientific approach to finding a wife meets a woman who fits none of his criteria at all."},
+ {id:'b335',title:"The Duke and I",author:"Julia Quinn",genres:['Romance','Historical Fiction','Comedy'],age:'adult',blurb:"A duke and a debutante fake a courtship to escape their respective marriage pressures, until the pretending stops feeling like pretending."},
+ {id:'b336',title:"The Unhoneymooners",author:"Christina Lauren",genres:['Romance','Comedy'],age:'adult',blurb:"Two people who can't stand each other are stuck sharing a paid-for honeymoon after the actual wedding party gets food poisoning."},
+ {id:'b337',title:"The Tattooist of Auschwitz",author:"Heather Morris",genres:['Historical Fiction','War','Romance'],age:'adult',blurb:"A prisoner forced to tattoo identification numbers on fellow inmates falls in love with one of the women he marks."},
+ {id:'b338',title:"Pachinko",author:"Min Jin Lee",genres:['Historical Fiction','Literary Fiction'],age:'adult',blurb:"Four generations of a Korean family navigate discrimination and hardship after emigrating to Japan in the early twentieth century."},
+ {id:'b339',title:"The Underground Railroad",author:"Colson Whitehead",genres:['Historical Fiction','Literary Fiction','Magical Realism'],age:'adult',blurb:"An enslaved woman's escape north follows a railroad that, in this telling, runs on actual tracks beneath the ground."},
+ {id:'b340',title:"Hamnet",author:"Maggie O'Farrell",genres:['Historical Fiction','Literary Fiction'],age:'adult',blurb:"A reimagining of the life of Shakespeare's wife and the death of their young son, the boy whose name became a famous play."},
+ {id:'b341',title:"The Guernsey Literary and Potato Peel Pie Society",author:"Mary Ann Shaffer & Annie Barrows",genres:['Historical Fiction','Romance','Comedy'],age:'adult',blurb:"A writer corresponds with the members of a book club formed as a cover story during the German occupation of Guernsey."},
+ {id:'b342',title:"The Paris Wife",author:"Paula McLain",genres:['Historical Fiction','Romance','Literary Fiction'],age:'adult',blurb:"The story of Ernest Hemingway's first marriage, told from his wife's point of view, in the glittering, punishing Paris of the 1920s."},
+ {id:'b343',title:"Cloud Cuckoo Land",author:"Anthony Doerr",genres:['Historical Fiction','Sci-Fi','Adventure'],age:'adult',blurb:"An ancient lost story links five people across centuries, from a besieged Byzantine city to a generation ship bound for the stars."},
+ {id:'b344',title:"The Invention of Wings",author:"Sue Monk Kidd",genres:['Historical Fiction','Literary Fiction'],age:'adult',blurb:"A enslaved girl given as a birthday present to a young Charleston woman becomes bound to her in a friendship neither of them chose."},
+ {id:'b345',title:"Middlemarch",author:"George Eliot",genres:['Literary Fiction','Romance'],age:'adult',blurb:"The intertwined ambitions and disappointments of a small English town's residents, especially one idealistic young woman's unhappy marriage."},
+ {id:'b346',title:"Anna Karenina",author:"Leo Tolstoy",genres:['Literary Fiction','Romance'],age:'adult',blurb:"A married Russian aristocrat's affair with a dashing officer collides with her society's rigid rules about what women are allowed to want."},
+ {id:'b347',title:"War and Peace",author:"Leo Tolstoy",genres:['Literary Fiction','War','Historical Fiction'],age:'adult',blurb:"Five aristocratic Russian families' lives are upended by Napoleon's invasion, across ballrooms, battlefields, and everything between."},
+ {id:'b348',title:"Crime and Punishment",author:"Fyodor Dostoevsky",genres:['Literary Fiction','Crime'],age:'adult',blurb:"A destitute former student murders a pawnbroker to test his own theory that some people are above ordinary morality, and can't live with the answer."},
+ {id:'b349',title:"The Stranger",author:"Albert Camus",genres:['Literary Fiction','Crime'],age:'adult',blurb:"A man's indifferent reaction to his mother's death becomes the real subject of his trial after he's charged with a killing on a beach."},
+ {id:'b350',title:"The Bell Jar",author:"Sylvia Plath",genres:['Literary Fiction','Coming-of-Age'],age:'adult',blurb:"A young woman's promising summer internship in New York gives way to a slow, suffocating unraveling she can't quite name."},
+ {id:'b351',title:"The Unbearable Lightness of Being",author:"Milan Kundera",genres:['Literary Fiction','Romance'],age:'adult',blurb:"A surgeon's affairs and his wife's jealousy play out against the Prague Spring, weighing freedom against the burdens of real commitment."},
+ {id:'b352',title:"The Goldfinch",author:"Donna Tartt",genres:['Literary Fiction','Coming-of-Age','Crime'],age:'adult',blurb:"A boy who survives a museum bombing that kills his mother walks away with a priceless painting that shapes the rest of his life."},
+ {id:'b353',title:"The Secret History",author:"Donna Tartt",genres:['Literary Fiction','Mystery','Crime'],age:'adult',blurb:"A tight-knit group of classics students at an elite college slowly reveals how, and why, they murdered one of their own."},
+ {id:'b354',title:"White Teeth",author:"Zadie Smith",genres:['Literary Fiction','Comedy'],age:'adult',blurb:"Two wartime friends and their wildly different families navigate multicultural London across decades of tangled history."},
+ {id:'b355',title:"Homegoing",author:"Yaa Gyasi",genres:['Literary Fiction','Historical Fiction'],age:'adult',blurb:"Two half-sisters in eighteenth-century Ghana are separated by the slave trade, and the novel follows both bloodlines for generations."},
+ {id:'b356',title:"The Namesake",author:"Jhumpa Lahiri",genres:['Literary Fiction','Coming-of-Age'],age:'adult',blurb:"The American-born son of Bengali immigrants spends years trying to make peace with the unusual name his parents gave him."},
+ {id:'b357',title:"Middlesex",author:"Jeffrey Eugenides",genres:['Literary Fiction','Coming-of-Age'],age:'adult',blurb:"A Greek-American narrator traces three generations of family secrets that led to an intersex condition discovered in adolescence."},
+ {id:'b358',title:"Lamb: The Gospel According to Biff",author:"Christopher Moore",genres:['Comedy','Historical Fiction','Fantasy'],age:'adult',blurb:"Jesus's childhood best friend is resurrected to finally tell the story of the years the Bible left out, kung fu and all."},
+ {id:'b359',title:"Where'd You Go, Bernadette",author:"Maria Semple",genres:['Comedy','Literary Fiction','Mystery'],age:'adult',blurb:"A teenager pieces together emails, letters, and reports to figure out why her brilliant, reclusive mother has suddenly vanished."},
+ {id:'b360',title:"Then We Came to the End",author:"Joshua Ferris",genres:['Comedy','Literary Fiction'],age:'adult',blurb:"An ad agency's employees gossip, panic, and bicker their way through layoffs, narrated entirely in a collective, anxious 'we.'"},
+ {id:'b361',title:"Becoming",author:"Michelle Obama",genres:['Memoir','Biography'],age:'adult',blurb:"A former First Lady traces her path from Chicago's South Side to the White House, and the identity she built along the way."},
+ {id:'b362',title:"Eat, Pray, Love",author:"Elizabeth Gilbert",genres:['Memoir','Adventure'],age:'adult',blurb:"After a devastating divorce, a woman spends a year in Italy, India, and Indonesia looking for pleasure, faith, and balance."},
+ {id:'b363',title:"The Year of Magical Thinking",author:"Joan Didion",genres:['Memoir'],age:'adult',blurb:"A writer examines the year following her husband's sudden death, and the strange, irrational bargains grief makes her consider."},
+ {id:'b364',title:"Hillbilly Elegy",author:"J.D. Vance",genres:['Memoir'],age:'adult',blurb:"A Yale Law graduate looks back on his Appalachian and Rust Belt upbringing to understand the forces that shaped, and nearly derailed, him."},
+ {id:'b365',title:"Between the World and Me",author:"Ta-Nehisi Coates",genres:['Memoir'],age:'adult',blurb:"A father writes to his teenage son about what it means to inhabit a Black body in America, part letter and part reckoning."},
+ {id:'b366',title:"The Waste Land",author:"T.S. Eliot",genres:['Poetry'],age:'adult',blurb:"A fractured, allusion-dense poem cycle capturing a civilization's disillusionment in the wake of the first World War."},
+ {id:'b367',title:"Devotions",author:"Mary Oliver",genres:['Poetry'],age:'adult',blurb:"A career-spanning collection of poems finding quiet, close attention to the natural world as its own form of devotion."},
+ {id:'b368',title:"Citizen: An American Lyric",author:"Claudia Rankine",genres:['Poetry'],age:'adult',blurb:"A hybrid collection of prose poems and images examining the everyday weight of racism in American life."},
+ {id:'b369',title:"Bluets",author:"Maggie Nelson",genres:['Poetry','Memoir'],age:'adult',blurb:"A numbered sequence of short, essayistic fragments circling heartbreak, longing, and an obsession with the color blue."},
+ {id:'b370',title:"Defending Jacob",author:"William Landay",genres:['Courtroom Drama','Thriller','Crime'],age:'adult',blurb:"An assistant DA is pulled off a murder case when his own teenage son becomes the prime suspect."},
+ {id:'b371',title:"The Verdict",author:"Barry Reed",genres:['Courtroom Drama','Thriller'],age:'adult',blurb:"A washed-up lawyer takes on a medical malpractice case that could be his last shot at redemption, if he can survive the hospital's lawyers."},
+ {id:'b372',title:"We",author:"Yevgeny Zamyatin",genres:['Dystopian','Sci-Fi'],age:'adult',blurb:"A citizen of a glass-walled, numbered society begins keeping a diary, and slowly discovering feelings the state never intended him to have."},
+ {id:'b373',title:"The Children of Men",author:"P.D. James",genres:['Dystopian','Sci-Fi','Thriller'],age:'adult',blurb:"Two decades after humanity loses the ability to reproduce, a disillusioned academic gets pulled into a plot around the world's only pregnancy."},
+ {id:'b374',title:"American Tabloid",author:"James Ellroy",genres:['Crime','Historical Fiction','Thriller'],age:'adult',blurb:"Three corrupt lawmen orbit the real conspiracies of early-1960s America, leading inexorably toward Dallas."},
+ {id:'b375',title:"L.A. Confidential",author:"James Ellroy",genres:['Crime','Mystery','Thriller'],age:'adult',blurb:"Three LAPD officers with very different methods are pulled into the same web of corruption after a diner massacre."},
+ {id:'b376',title:"The Hunt for Red October",author:"Tom Clancy",genres:['Espionage','Thriller','Adventure'],age:'adult',blurb:"A Soviet submarine captain attempts to defect to the United States with the Navy's most advanced vessel, and both sides scramble to find him first."},
+ {id:'b377',title:"Patriot Games",author:"Tom Clancy",genres:['Espionage','Thriller'],age:'adult',blurb:"An ex-CIA analyst who foils a terrorist attack becomes the target of the group's retaliation against his own family."},
+ {id:'b378',title:"Matterhorn",author:"Karl Marlantes",genres:['War','Literary Fiction'],age:'adult',blurb:"A young Marine lieutenant leads his company through the physical and moral chaos of a remote firebase in the Vietnam War."},
+ {id:'b379',title:"The Naked and the Dead",author:"Norman Mailer",genres:['War','Literary Fiction'],age:'adult',blurb:"An American platoon's brutal campaign on a Pacific island exposes the class tensions and fear simmering beneath military order."},
+ {id:'b380',title:"The Sisters Brothers",author:"Patrick deWitt",genres:['Western','Comedy','Adventure'],age:'adult',blurb:"Two hired-gun brothers ride toward Gold Rush California on a job that has one of them quietly reconsidering the family business."},
+ {id:'b381',title:"News of the World",author:"Paulette Jiles",genres:['Western','Historical Fiction','Adventure'],age:'adult',blurb:"An aging Texas news-reader agrees to escort a girl rescued from Kiowa captivity hundreds of miles home to relatives she doesn't remember."},
+ {id:'b382',title:"Extremely Loud and Incredibly Close",author:"Jonathan Safran Foer",genres:['Coming-of-Age','Literary Fiction','Mystery'],age:'adult',blurb:"A nine-year-old searches New York City for the lock that fits a key left behind by his father, who died on 9/11."},
+ {id:'b383',title:"Big Fish",author:"Daniel Wallace",genres:['Magical Realism','Comedy','Literary Fiction'],age:'adult',blurb:"A son tries to separate fact from his dying father's lifetime of tall tales, and starts to wonder if the tales might be the truer story."},
+ {id:'b384',title:"Chocolat",author:"Joanne Harris",genres:['Magical Realism','Romance','Comedy'],age:'adult',blurb:"A mysterious woman opens a chocolate shop in a rigid French village during Lent, and quietly upends the whole town's sense of restraint."},
+ {id:'b385',title:"Helter Skelter",author:"Vincent Bugliosi",genres:['True Crime','Courtroom Drama'],age:'adult',blurb:"The prosecutor who convicted Charles Manson and his followers recounts the murders, the investigation, and the trial from the inside."},
+ {id:'b386',title:"The Stranger Beside Me",author:"Ann Rule",genres:['True Crime','Memoir'],age:'adult',blurb:"A true-crime writer realizes the serial killer she's investigating is a close friend she's known for years."},
+ {id:'b387',title:"The Wright Brothers",author:"David McCullough",genres:['Biography','Adventure'],age:'adult',blurb:"Two bicycle-shop brothers with no formal engineering training work out how to achieve the first controlled, powered flight."},
+ {id:'b388',title:"Leonardo da Vinci",author:"Walter Isaacson",genres:['Biography'],age:'adult',blurb:"A sweeping account of the endlessly curious painter, engineer, and anatomist who never quite finished anything he started."},
+ {id:'b389',title:"Thinking, Fast and Slow",author:"Daniel Kahneman",genres:['Self-Help'],age:'adult',blurb:"A Nobel-winning psychologist explains the two systems driving human judgment, and all the ways the faster one leads us astray."},
+ {id:'b390',title:"The Power of Now",author:"Eckhart Tolle",genres:['Self-Help'],age:'adult',blurb:"A guide to easing anxiety and overthinking by shifting attention away from past and future and into the present moment."},
+ {id:'b391',title:"Quiet: The Power of Introverts",author:"Susan Cain",genres:['Self-Help'],age:'adult',blurb:"A case for the strengths of quieter temperaments in a culture that often assumes only extroversion leads to success."},
+ {id:'b392',title:"Nine Stories",author:"J.D. Salinger",genres:['Short Stories','Literary Fiction'],age:'adult',blurb:"A collection of precise, understated stories about children and adults quietly failing to say what they actually mean."},
+ {id:'b393',title:"A Good Man Is Hard to Find",author:"Flannery O'Connor",genres:['Short Stories','Literary Fiction','Horror'],age:'adult',blurb:"A collection of darkly comic Southern Gothic stories where grace tends to arrive at the worst, most violent possible moment."},
+ {id:'b394',title:"Exhalation",author:"Ted Chiang",genres:['Short Stories','Sci-Fi'],age:'adult',blurb:"A collection of philosophically minded science fiction stories asking what free will, memory, and time actually owe us."},
+ {id:'b395',title:"Robinson Crusoe",author:"Daniel Defoe",genres:['Adventure'],age:'adult',blurb:"A shipwrecked sailor spends decades alone on a remote island, slowly rebuilding a version of civilization from nothing."}
+];
+
+/* ============ STATE ============ */
+const STORAGE_KEYS = { shelf:'stacks-shelf-v1', prefs:'stacks-prefs-v1' };
+
+let state = {
+  view:'discover',
+  ageFilter:'all',
+  genres:new Set(),
+  recommendations:[],
+  recentShown:[],
+  shelf:[],
+  prefs:{ likedGenres:{}, likedAuthors:{}, likedIds:[], dislikedIds:[], freeNotes:[] },
+  expandedSpineId:null,
+  libraryModalBookId:null,
+  nearbyLibraries:[],
+  libraryModalLoading:false,
+  toast:null,
+  loaded:false
+};
+
+/* ============ STORAGE ============ */
+/* Uses the browser's localStorage, which persists per-browser on whatever
+   domain this file is hosted on. Each visitor's shelf/likes stay local to
+   their own browser -- there's no shared server-side database here. */
+async function loadData(){
+  try{
+    const s = localStorage.getItem(STORAGE_KEYS.shelf);
+    state.shelf = s ? JSON.parse(s) : [];
+  }catch(e){ state.shelf = []; }
+  try{
+    const p = localStorage.getItem(STORAGE_KEYS.prefs);
+    state.prefs = p ? JSON.parse(p) : { likedGenres:{}, likedAuthors:{}, likedIds:[], dislikedIds:[], freeNotes:[] };
+    if(!state.prefs.freeNotes) state.prefs.freeNotes = [];
+  }catch(e){ state.prefs = { likedGenres:{}, likedAuthors:{}, likedIds:[], dislikedIds:[], freeNotes:[] }; }
+  state.loaded = true;
+}
+async function saveShelf(){
+  try{ localStorage.setItem(STORAGE_KEYS.shelf, JSON.stringify(state.shelf)); }
+  catch(e){ console.error('Could not save shelf', e); }
+}
+async function savePrefs(){
+  try{ localStorage.setItem(STORAGE_KEYS.prefs, JSON.stringify(state.prefs)); }
+  catch(e){ console.error('Could not save preferences', e); }
+}
+
+/* ============ RECOMMENDATION LOGIC ============ */
+function ageMatch(book){ return state.ageFilter==='all' || book.age===state.ageFilter; }
+function genreMatch(book){ return state.genres.size===0 || book.genres.some(g=>state.genres.has(g)); }
+function scoreBook(book){
+  let score = 1;
+  book.genres.forEach(g=>{ score += (state.prefs.likedGenres[g]||0) * 2; });
+  score += (state.prefs.likedAuthors[book.author]||0) * 3;
+  const notes = (state.prefs.freeNotes||[]).map(n=>n.toLowerCase());
+  const title = book.title.toLowerCase();
+  const author = book.author.toLowerCase();
+  notes.forEach(note=>{
+    if(!note) return;
+    if(author.includes(note) || note.includes(author) || title.includes(note) || note.includes(title)){
+      score += 6;
+    }
+  });
+  return score;
+}
+function weightedSample(pool, n){
+  const chosen = [];
+  const working = pool.slice();
+  for(let i=0;i<n && working.length>0;i++){
+    const weights = working.map(scoreBook);
+    const total = weights.reduce((a,b)=>a+b,0);
+    let r = Math.random()*total;
+    let idx = 0;
+    for(;idx<working.length;idx++){ r -= weights[idx]; if(r<=0) break; }
+    idx = Math.min(idx, working.length-1);
+    chosen.push(working[idx]);
+    working.splice(idx,1);
+  }
+  return chosen;
+}
+function pickRecommendations(n){
+  let pool = BOOKS.filter(b=> ageMatch(b) && genreMatch(b) && !state.prefs.dislikedIds.includes(b.id) && !state.recentShown.includes(b.id));
+  if(pool.length < n){
+    pool = BOOKS.filter(b=> ageMatch(b) && genreMatch(b) && !state.prefs.dislikedIds.includes(b.id));
+  }
+  if(pool.length===0) return [];
+  const picks = weightedSample(pool, Math.min(n, pool.length));
+  state.recentShown = [...state.recentShown, ...picks.map(p=>p.id)].slice(-18);
+  return picks;
+}
+function pickOneReplacement(excludeIds){
+  let pool = BOOKS.filter(b=> ageMatch(b) && genreMatch(b) && !state.prefs.dislikedIds.includes(b.id) && !excludeIds.includes(b.id));
+  if(pool.length===0){
+    pool = BOOKS.filter(b=> ageMatch(b) && genreMatch(b) && !state.prefs.dislikedIds.includes(b.id));
+  }
+  if(pool.length===0) return null;
+  return weightedSample(pool,1)[0] || null;
+}
+
+/* ============ ACTIONS ============ */
+function showToast(msg){
+  state.toast = msg;
+  render();
+  setTimeout(()=>{ state.toast = null; render(); }, 2200);
+}
+
+function handlePull(){
+  state.recommendations = pickRecommendations(6);
+  render();
+}
+
+function handleLike(bookId){
+  const book = BOOKS.find(b=>b.id===bookId);
+  if(!book) return;
+  if(!state.prefs.likedIds.includes(bookId)) state.prefs.likedIds.push(bookId);
+  state.prefs.dislikedIds = state.prefs.dislikedIds.filter(id=>id!==bookId);
+  book.genres.forEach(g=>{ state.prefs.likedGenres[g] = (state.prefs.likedGenres[g]||0) + 1; });
+  state.prefs.likedAuthors[book.author] = (state.prefs.likedAuthors[book.author]||0) + 1;
+  savePrefs();
+  replaceCard(bookId);
+}
+
+function handleDislike(bookId){
+  if(!state.prefs.dislikedIds.includes(bookId)) state.prefs.dislikedIds.push(bookId);
+  state.prefs.likedIds = state.prefs.likedIds.filter(id=>id!==bookId);
+  savePrefs();
+  replaceCard(bookId);
+}
+
+function replaceCard(bookId){
+  const currentIds = state.recommendations.map(b=>b.id);
+  const replacement = pickOneReplacement(currentIds);
+  const idx = state.recommendations.findIndex(b=>b.id===bookId);
+  if(idx>-1){
+    if(replacement){
+      state.recommendations[idx] = replacement;
+      state.recentShown = [...state.recentShown, replacement.id].slice(-18);
+    } else {
+      state.recommendations.splice(idx,1);
+    }
+  }
+  render();
+}
+
+function handleAddToShelf(bookId){
+  const book = BOOKS.find(b=>b.id===bookId);
+  if(!book) return;
+  if(state.shelf.some(s=>s.id===bookId)){
+    showToast('Already on your shelf');
+    return;
+  }
+  state.shelf.push({ id:book.id, title:book.title, author:book.author, genres:book.genres, age:book.age, status:'want', rating:0, addedAt:Date.now() });
+  saveShelf();
+  showToast('Added to your shelf');
+}
+
+function handleStatusChange(bookId, status){
+  const item = state.shelf.find(s=>s.id===bookId);
+  if(item){ item.status = status; saveShelf(); render(); }
+}
+function handleRatingChange(bookId, rating){
+  const item = state.shelf.find(s=>s.id===bookId);
+  if(item){ item.rating = rating; saveShelf(); render(); }
+}
+function handleRemoveFromShelf(bookId){
+  state.shelf = state.shelf.filter(s=>s.id!==bookId);
+  if(state.expandedSpineId===bookId) state.expandedSpineId=null;
+  saveShelf();
+  render();
+}
+function toggleSpine(bookId){
+  state.expandedSpineId = state.expandedSpineId===bookId ? null : bookId;
+  render();
+}
+
+/* ============ LIBRARY LOOKUP ============ */
+/* Uses the browser's Geolocation API plus two free, keyless OpenStreetMap
+   services: Nominatim (reverse geocoding, for a city name) and Overpass
+   (real library locations tagged amenity=library within ~20 miles). Every
+   network call here has a hard timeout via AbortController, so a slow or
+   unresponsive public server can never hang the app -- it just falls back.
+   There's no free API for real-time shelf availability, so clicking a
+   library either deep-links into a real search on their own site (when we
+   can recognize the catalog platform, e.g. BiblioCommons) or opens their
+   actual homepage directly with the search terms copied to the clipboard.
+   A manual override (setLibraryTemplate) still exists for anyone who wants
+   to skip straight to one known catalog every time. */
+function getCachedLocation(){
+  try{
+    const raw = localStorage.getItem('stacks-location');
+    if(!raw) return null;
+    const loc = JSON.parse(raw);
+    if(Date.now() - loc.timestamp > 1000*60*60*24*30) return null; // 30 day cache
+    return loc;
+  }catch(e){ return null; }
+}
+function cacheLocation(loc){
+  try{ localStorage.setItem('stacks-location', JSON.stringify({...loc, timestamp:Date.now()})); }
+  catch(e){}
+}
+function getLibraryTemplate(){
+  try{ return localStorage.getItem('stacks-library-url') || null; }
+  catch(e){ return null; }
+}
+function setLibraryTemplate(){
+  const current = getLibraryTemplate() || '';
+  const result = window.prompt(
+    "Paste your library's catalog search URL, using {q} where the search terms should go.\n\nExample: https://catalog.yourlibrary.org/search?q={q}\n\nLeave it blank and press OK to clear it and go back to finding nearby libraries automatically.",
+    current
+  );
+  if(result === null) return; // cancelled, no change
+  if(result.trim() === ''){
+    try{ localStorage.removeItem('stacks-library-url'); }catch(e){}
+    showToast('Cleared — the Library button will look up nearby libraries instead');
+  } else {
+    try{ localStorage.setItem('stacks-library-url', result.trim()); }catch(e){}
+    showToast('Saved — the Library button will search your catalog directly');
+  }
+}
+function haversineMiles(lat1, lon1, lat2, lon2){
+  const R = 3958.8;
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+function fetchWithTimeout(url, options, ms){
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(), ms);
+  return fetch(url, { ...options, signal: controller.signal }).finally(()=>clearTimeout(timer));
+}
+function getCachedLibraries(lat, lon){
+  try{
+    const raw = localStorage.getItem('stacks-nearby-libraries');
+    if(!raw) return null;
+    const cached = JSON.parse(raw);
+    if(Date.now() - cached.timestamp > 1000*60*60*24*30) return null;
+    if(haversineMiles(lat, lon, cached.lat, cached.lon) > 5) return null; // moved too far, refresh
+    if(!cached.libraries || cached.libraries.length === 0) return null; // never trust a cached "found nothing"
+    return cached.libraries;
+  }catch(e){ return null; }
+}
+function cacheLibraries(lat, lon, libraries){
+  try{
+    if(!libraries || libraries.length === 0) return; // don't cache empty results, always retry those
+    localStorage.setItem('stacks-nearby-libraries', JSON.stringify({ lat, lon, libraries, timestamp:Date.now() }));
+  }catch(e){}
+}
+async function fetchNearbyLibraries(lat, lon){
+  const query = `[out:json][timeout:10];(node["amenity"="library"](around:32000,${lat},${lon});way["amenity"="library"](around:32000,${lat},${lon}););out center 20;`;
+  const res = await fetchWithTimeout('https://overpass-api.de/api/interpreter', {
+    method:'POST',
+    body:'data=' + encodeURIComponent(query)
+  }, 6000);
+  if(!res.ok) throw new Error('Overpass returned an error');
+  const data = await res.json();
+  return (data.elements || [])
+    .map(el=>{
+      const elLat = el.lat ?? el.center?.lat;
+      const elLon = el.lon ?? el.center?.lon;
+      const tags = el.tags || {};
+      return {
+        name: tags.name || 'Unnamed library',
+        website: tags.website || tags['contact:website'] || null,
+        lat: elLat, lon: elLon,
+        distance: (elLat && elLon) ? haversineMiles(lat, lon, elLat, elLon) : null
+      };
+    })
+    .filter(l => l.lat && l.lon)
+    .sort((a,b)=>a.distance - b.distance)
+    .slice(0, 8);
+}
+function openGeneralSearch(book, loc){
+  const q = `${book.title} ${book.author}`;
+  const locPart = (loc && loc.city) ? ` ${loc.city}${loc.region ? ' '+loc.region : ''}` : '';
+  const url = `https://www.google.com/search?q=${encodeURIComponent(q + ' library catalog availability' + locPart)}`;
+  window.open(url, '_blank', 'noopener');
+  showToast((loc && loc.city) ? `Searching near ${loc.city}${loc.region ? ', '+loc.region : ''}` : 'Opening a general search');
+}
+function openLibraryDirect(book){
+  const template = getLibraryTemplate();
+  const q = `${book.title} ${book.author}`;
+  const url = template.includes('{q}') ? template.replace('{q}', encodeURIComponent(q)) : (template + encodeURIComponent(q));
+  window.open(url, '_blank', 'noopener');
+  showToast('Opening your library catalog');
+}
+function copyToClipboard(text){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text);
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+/* Recognizes a handful of common library catalog platforms from their
+   website's hostname, and builds a real, pre-filled search URL on that
+   platform. Anything unrecognized falls back to just opening their
+   homepage directly, with the search terms copied to the clipboard. */
+function buildLibrarySearchUrl(website, query){
+  try{
+    const u = new URL(website);
+    const host = u.hostname;
+    if(host.includes('bibliocommons.com')){
+      return `https://${host}/v2/search?query=${encodeURIComponent(query)}&searchType=smart`;
+    }
+    // Unrecognized platform -- land on their real homepage instead of guessing a broken URL.
+    return null;
+  }catch(e){ return null; }
+}
+function chooseLibrary(idx){
+  const book = BOOKS.find(b=>b.id===state.libraryModalBookId) || state.shelf.find(s=>s.id===state.libraryModalBookId);
+  const lib = (state.nearbyLibraries || [])[idx];
+  if(!book || !lib) return;
+  const q = `${book.title} ${book.author}`;
+  if(lib.website){
+    const directSearchUrl = buildLibrarySearchUrl(lib.website, q);
+    if(directSearchUrl){
+      window.open(directSearchUrl, '_blank', 'noopener');
+      showToast(`Searching ${lib.name}`);
+    } else {
+      window.open(lib.website, '_blank', 'noopener');
+      const copied = copyToClipboard(q);
+      showToast(copied ? `Opened ${lib.name} — "${q}" copied, paste into their search` : `Opened ${lib.name} — search for "${q}" there`);
+    }
+  } else {
+    // OpenStreetMap has no recorded website for this branch, so there's no
+    // URL to send you to directly. Google's "I'm Feeling Lucky" redirect
+    // was tried here, but Google shows an interstitial warning page when
+    // that's triggered by a URL instead of an actual button click, which
+    // adds a step instead of saving one -- so this is a plain, honest
+    // search for the library's name instead.
+    const url = `https://www.google.com/search?q=${encodeURIComponent(lib.name + ' official website')}`;
+    window.open(url, '_blank', 'noopener');
+    const copied = copyToClipboard(q);
+    showToast(copied ? `No direct link on file for ${lib.name} — "${q}" copied for their search bar` : `No direct link on file for ${lib.name} — opening a search`);
+  }
+  closeLibraryModal();
+}
+function useGeneralSearchFromModal(){
+  const book = BOOKS.find(b=>b.id===state.libraryModalBookId) || state.shelf.find(s=>s.id===state.libraryModalBookId);
+  const loc = getCachedLocation();
+  if(book) openGeneralSearch(book, loc);
+  closeLibraryModal();
+}
+async function openNearbyLibraryModal(book, lat, lon){
+  state.libraryModalBookId = book.id;
+  state.libraryModalLoading = true;
+  state.nearbyLibraries = getCachedLibraries(lat, lon);
+  render();
+  if(!state.nearbyLibraries){
+    try{
+      const libs = await fetchNearbyLibraries(lat, lon);
+      state.nearbyLibraries = libs;
+      cacheLibraries(lat, lon, libs);
+    }catch(e){
+      state.nearbyLibraries = [];
+    }
+  }
+  state.libraryModalLoading = false;
+  render();
+}
+function closeLibraryModal(){
+  state.libraryModalBookId = null;
+  state.nearbyLibraries = [];
+  render();
+}
+function findAtLibrary(bookId){
+  const book = BOOKS.find(b=>b.id===bookId) || state.shelf.find(s=>s.id===bookId);
+  if(!book) return;
+  if(getLibraryTemplate()){
+    openLibraryDirect(book);
+    return;
+  }
+  const cachedLoc = getCachedLocation();
+  if(cachedLoc && cachedLoc.lat != null){
+    openNearbyLibraryModal(book, cachedLoc.lat, cachedLoc.lon);
+    return;
+  }
+  if(!navigator.geolocation){
+    openGeneralSearch(book, null);
+    return;
+  }
+  showToast('Locating you…');
+  const timedOut = setTimeout(()=>{
+    showToast('Location is taking too long — opening a general search instead');
+    openGeneralSearch(book, null);
+  }, 6000);
+  navigator.geolocation.getCurrentPosition(
+    async (pos)=>{
+      clearTimeout(timedOut);
+      const { latitude, longitude } = pos.coords;
+      let loc = { lat:latitude, lon:longitude, city:null, region:null };
+      try{
+        const res = await fetchWithTimeout(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=10`, {}, 4000);
+        const data = await res.json();
+        const addr = data.address || {};
+        loc.city = addr.city || addr.town || addr.village || addr.county || null;
+        loc.region = addr.state || null;
+      }catch(e){ /* reverse geocode failed or timed out, still proceed with coords only */ }
+      cacheLocation(loc);
+      openNearbyLibraryModal(book, latitude, longitude);
+    },
+    ()=>{
+      clearTimeout(timedOut);
+      showToast('Location unavailable — opening a general search instead');
+      openGeneralSearch(book, null);
+    },
+    { timeout:6000 }
+  );
+}
+
+function toggleGenre(g){
+  if(state.genres.has(g)) state.genres.delete(g); else state.genres.add(g);
+  render();
+}
+function setAgeFilter(a){
+  state.ageFilter = a;
+  render();
+}
+function setView(v){
+  state.view = v;
+  render();
+}
+
+function addFreeNote(){
+  const input = document.getElementById('slip-input');
+  if(!input) return;
+  const val = input.value.trim();
+  if(!val) return;
+  if(!state.prefs.freeNotes) state.prefs.freeNotes = [];
+  if(!state.prefs.freeNotes.some(n=>n.toLowerCase()===val.toLowerCase())){
+    state.prefs.freeNotes.push(val);
+    savePrefs();
+  }
+  input.value = '';
+  render();
+  const refocus = document.getElementById('slip-input');
+  if(refocus) refocus.focus();
+}
+function handleSlipKeydown(e){
+  if(e.key==='Enter'){ e.preventDefault(); addFreeNote(); }
+}
+function removeFreeNote(idx){
+  state.prefs.freeNotes.splice(idx,1);
+  savePrefs();
+  render();
+}
+
+/* ============ ICONS ============ */
+const ICON_HEART = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-10-9.3C.5 8.3 2.3 5 5.8 5c2 0 3.4 1 6.2 3.6C14.8 6 16.2 5 18.2 5c3.5 0 5.3 3.3 3.8 6.7C19.5 16.4 12 21 12 21z"/></svg>`;
+const ICON_X = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+const ICON_BOOK = `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4.5c2-1 5-1 8 0v15c-3-1-6-1-8 0v-15z"/><path d="M20 4.5c-2-1-5-1-8 0v15c3-1 6-1 8 0v-15z"/></svg>`;
+const ICON_LOGO = `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f3e6c4" stroke-width="1.6"><path d="M4 4.5c2-1 5-1 8 0v15c-3-1-6-1-8 0v-15z"/><path d="M20 4.5c-2-1-5-1-8 0v15c3-1 6-1 8 0v-15z"/></svg>`;
+
+/* ============ RENDER: DISCOVER ============ */
+function renderTasteRow(){
+  const entries = Object.entries(state.prefs.likedGenres).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if(entries.length===0) return '';
+  return `<div class="taste-row">
+    <span class="taste-label">Your taste so far:</span>
+    ${entries.map(([g])=>`<span class="taste-tag">${g}</span>`).join('')}
+  </div>`;
+}
+
+function renderBookCard(book){
+  const liked = state.prefs.likedIds.includes(book.id);
+  const disliked = state.prefs.dislikedIds.includes(book.id);
+  const onShelf = state.shelf.some(s=>s.id===book.id);
+  const code = book.genres.map(g=>GENRE_CODE[g]).join('-');
+  return `<div class="book-card">
+    <div class="call-number">${code} · ${AGE_CODE[book.age]} · ${AGE_LABEL[book.age]}</div>
+    <h3 class="book-title">${book.title}</h3>
+    <p class="book-author">by ${book.author}</p>
+    <p class="book-blurb">${book.blurb}</p>
+    <div class="book-genres">${book.genres.map(g=>`<span class="mini-tag">${g}</span>`).join('')}</div>
+    <div class="card-actions">
+      <button class="stamp-btn like ${liked?'is-active':''}" title="I like this" onclick="handleLike('${book.id}')">${ICON_HEART}</button>
+      <button class="stamp-btn dislike ${disliked?'is-active':''}" title="Not for me" onclick="handleDislike('${book.id}')">${ICON_X}</button>
+      <button class="shelf-add-btn ${onShelf?'added':''}" onclick="handleAddToShelf('${book.id}')" ${onShelf?'disabled':''}>${onShelf?'On shelf':'+ Add to shelf'}</button>
+      <button class="library-btn" onclick="findAtLibrary('${book.id}')" title="Search for this book near you">🏛 Library</button>
+    </div>
+  </div>`;
+}
+
+function renderDiscover(){
+  const hasRecs = state.recommendations.length>0;
+  return `
+  <div class="section">
+    <h2 class="section-title">Find your next read</h2>
+    <p class="section-sub">Set your filters, then pull a card from the catalog.</p>
+    <p class="location-note">The 🏛 Library button finds real libraries near you and lets you pick one — it lands you on their actual site, with a live search when we recognize their catalog platform. Or <a href="#" onclick="setLibraryTemplate(); return false;" style="color:var(--forest);">set your own library's catalog link</a> to skip the list and search there directly every time.</p>
+    <div class="controls">
+      <span class="control-label">Age range</span>
+      <div class="age-seg">
+        <button class="age-btn ${state.ageFilter==='all'?'active':''}" onclick="setAgeFilter('all')">All ages</button>
+        <button class="age-btn ${state.ageFilter==='young'?'active':''}" onclick="setAgeFilter('young')">Ages 8–12</button>
+        <button class="age-btn ${state.ageFilter==='teen'?'active':''}" onclick="setAgeFilter('teen')">Ages 13–17</button>
+        <button class="age-btn ${state.ageFilter==='adult'?'active':''}" onclick="setAgeFilter('adult')">18+</button>
+      </div>
+      <span class="control-label">Genres (pick any number)</span>
+      <div class="genre-grid">
+        ${GENRES.map(g=>`<button class="genre-chip ${state.genres.has(g)?'active':''}" onclick="toggleGenre('${g}')">${g}</button>`).join('')}
+      </div>
+      ${renderTasteRow()}
+      <div class="slip">
+        <span class="control-label">Suggestion slip — authors or books you love</span>
+        <div class="slip-input-row">
+          <input id="slip-input" class="slip-input" type="text" placeholder="e.g. Ursula K. Le Guin, Kafka on the Shore" onkeydown="handleSlipKeydown(event)" />
+          <button class="slip-add-btn" onclick="addFreeNote()">Add</button>
+        </div>
+        ${(state.prefs.freeNotes && state.prefs.freeNotes.length>0)
+          ? `<div class="slip-tags">${state.prefs.freeNotes.map((n,idx)=>`<span class="slip-tag">${n}<button class="slip-remove" onclick="removeFreeNote(${idx})">×</button></span>`).join('')}</div>`
+          : `<p class="slip-hint">Nothing on file yet — add a name and it'll nudge your recommendations.</p>`
+        }
+      </div>
+    </div>
+    <div class="pull-btn-wrap">
+      <button class="pull-btn" onclick="handlePull()">${hasRecs ? 'Pull again' : 'Pull a card'}</button>
+    </div>
+    ${hasRecs
+      ? `<div class="card-grid">${state.recommendations.map(renderBookCard).join('')}</div>`
+      : `<div class="empty-state">${ICON_BOOK}<p>The drawer's closed for now — pull a card to see what's inside.</p></div>`
+    }
+  </div>`;
+}
+
+/* ============ RENDER: SHELF ============ */
+function renderSpine(item, idx){
+  const color = SPINE_COLORS[idx % SPINE_COLORS.length];
+  const selected = state.expandedSpineId===item.id ? 'selected' : '';
+  const short = item.title.length>26 ? item.title.slice(0,24)+'…' : item.title;
+  return `<div class="spine ${selected}" style="background:${color}; height:${120 + (idx%4)*10}px;" onclick="toggleSpine('${item.id}')" title="${item.title}">${short}</div>`;
+}
+
+function renderDetailPanel(item){
+  const stars = [1,2,3,4,5].map(n=>`<button class="star-btn ${n<=item.rating?'filled':''}" onclick="handleRatingChange('${item.id}',${n})">★</button>`).join('');
+  return `<div class="detail-panel">
+    <h4>${item.title}</h4>
+    <p class="book-author">by ${item.author}</p>
+    <div class="detail-row">
+      <select class="status-select" onchange="handleStatusChange('${item.id}', this.value)">
+        <option value="want" ${item.status==='want'?'selected':''}>Want to read</option>
+        <option value="reading" ${item.status==='reading'?'selected':''}>Reading</option>
+        <option value="read" ${item.status==='read'?'selected':''}>Finished</option>
+      </select>
+      <div class="stars">${stars}</div>
+      <button class="library-btn" onclick="findAtLibrary('${item.id}')" title="Search for this book near you">🏛 Library</button>
+      <button class="remove-btn" onclick="handleRemoveFromShelf('${item.id}')">Remove</button>
+    </div>
+  </div>`;
+}
+
+function renderShelfGroup(title, status){
+  const items = state.shelf.filter(s=>s.status===status);
+  const expanded = items.find(i=>i.id===state.expandedSpineId);
+  return `<div class="shelf-group">
+    <h3>${title} <span style="font-family:'Special Elite',monospace;font-size:12px;color:var(--ink-soft);">(${items.length})</span></h3>
+    ${items.length>0
+      ? `<div class="spine-shelf">${items.map((it,idx)=>renderSpine(it,idx)).join('')}</div>`
+      : `<p class="shelf-empty-msg">This shelf is empty. Pull a card and add one!</p>`
+    }
+    ${expanded ? renderDetailPanel(expanded) : ''}
+  </div>`;
+}
+
+function renderShelfView(){
+  return `<div class="section">
+    <h2 class="section-title">My shelf</h2>
+    <p class="section-sub">Click a spine to update its status or leave a rating.</p>
+    <div class="shelf-groups">
+      ${renderShelfGroup('Want to read','want')}
+      ${renderShelfGroup('Currently reading','reading')}
+      ${renderShelfGroup('Finished','read')}
+    </div>
+  </div>`;
+}
+
+/* ============ RENDER: LIBRARY MODAL ============ */
+function renderLibraryModal(){
+  if(!state.libraryModalBookId) return '';
+  const book = BOOKS.find(b=>b.id===state.libraryModalBookId) || state.shelf.find(s=>s.id===state.libraryModalBookId);
+  let body;
+  if(state.libraryModalLoading){
+    body = `<p class="modal-loading">Looking for libraries near you…</p>`;
+  } else if(!state.nearbyLibraries || state.nearbyLibraries.length===0){
+    body = `<p class="modal-loading">Couldn't find any listed nearby. <a href="#" onclick="useGeneralSearchFromModal(); return false;" style="color:var(--forest);">Try a general search instead</a>.</p>`;
+  } else {
+    body = `<div class="library-list">${state.nearbyLibraries.map((lib,idx)=>`
+      <button class="library-option" onclick="chooseLibrary(${idx})">
+        <span class="library-name">${lib.website ? '🔗 ' : ''}${lib.name}</span>
+        <span class="library-distance">${lib.distance.toFixed(1)} mi</span>
+      </button>`).join('')}</div>
+      <p class="modal-loading" style="margin-top:2px;">🔗 = direct link on file. Others jump to a best guess for their site. Or <a href="#" onclick="useGeneralSearchFromModal(); return false;" style="color:var(--forest);">run a general search</a> instead.</p>`;
+  }
+  return `<div class="modal-backdrop" onclick="closeLibraryModal()">
+    <div class="modal-panel" onclick="event.stopPropagation()">
+      <h4>Libraries near you</h4>
+      <p class="modal-sub">for "${book ? book.title : ''}"</p>
+      ${body}
+      <button class="modal-close" onclick="closeLibraryModal()">Close</button>
+    </div>
+  </div>`;
+}
+
+/* ============ MAIN RENDER ============ */
+function render(){
+  const root = document.getElementById('root');
+  root.innerHTML = `
+    <div class="app">
+      <div class="header">
+        <div class="nameplate">${ICON_LOGO}<h1>Stacks</h1></div>
+        <div class="tagline">A card catalog for your next read</div>
+      </div>
+      <div class="drawer-tabs">
+        <button class="tab ${state.view==='discover'?'active':''}" onclick="setView('discover')">Discover</button>
+        <button class="tab ${state.view==='shelf'?'active':''}" onclick="setView('shelf')">My Shelf${state.shelf.length?` (${state.shelf.length})`:''}</button>
+      </div>
+      ${state.view==='discover' ? renderDiscover() : renderShelfView()}
+    </div>
+    ${state.toast ? `<div class="toast">${state.toast}</div>` : ''}
+    ${renderLibraryModal()}
+  `;
+}
+
+/* ============ INIT ============ */
+(async function init(){
+  document.getElementById('root').innerHTML = `<div class="empty-state" style="padding-top:80px;">${ICON_BOOK}<p>Opening the drawers…</p></div>`;
+  await loadData();
+  render();
+})();
+</script>
+</body>
+</html>
